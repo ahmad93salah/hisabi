@@ -2,441 +2,1560 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f5132" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حسابي" />
   <title>حسابي - Hisabi</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b1220'/%3E%3Crect x='24' y='24' width='80' height='80' rx='16' fill='none' stroke='%2314b8a6' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='16' fill='%23f59e0b'/%3E%3C/svg%3E" />
+
+  <!-- أيقونة تطبيق احترافية بدون حروف منفردة -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2312633e'/%3E%3Cstop offset='100%25' stop-color='%23093822'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Crect x='106' y='132' width='300' height='248' rx='44' fill='%23f7f4eb'/%3E%3Crect x='106' y='184' width='300' height='44' fill='%230c462b'/%3E%3Crect x='146' y='262' width='138' height='22' rx='11' fill='%2312633e'/%3E%3Crect x='146' y='304' width='96' height='18' rx='9' fill='%2394a3b8'/%3E%3Ccircle cx='356' cy='296' r='34' fill='%23f59e0b'/%3E%3Cpath d='M342 296l10 10 18-20' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2312633e'/%3E%3Cstop offset='100%25' stop-color='%23093822'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Crect x='106' y='132' width='300' height='248' rx='44' fill='%23f7f4eb'/%3E%3Crect x='106' y='184' width='300' height='44' fill='%230c462b'/%3E%3Crect x='146' y='262' width='138' height='22' rx='11' fill='%2312633e'/%3E%3Crect x='146' y='304' width='96' height='18' rx='9' fill='%2394a3b8'/%3E%3Ccircle cx='356' cy='296' r='34' fill='%23f59e0b'/%3E%3Cpath d='M342 296l10 10 18-20' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%AD%D8%B3%D8%A7%D8%A8%D9%8A%20-%20Hisabi%22%2C%22short_name%22%3A%22%D8%AD%D8%B3%D8%A7%D8%A8%D9%8A%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5f2e8%22%2C%22theme_color%22%3A%22%230f5132%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27120%27%2520fill%3D%27%25230f5132%27%2F%3E%253Crect%2520x%3D%27106%27%2520y%3D%27132%27%2520width%3D%27300%27%2520height%3D%27248%27%2520rx%3D%2744%27%2520fill%3D%27%2523f7f4eb%27%2F%3E%253Ccircle%2520cx%3D%27356%27%2520cy%3D%27296%27%2520r%3D%2734%27%2520fill%3D%27%2523f59e0b%27%2F%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #131c2e;
-      --card-2: #19253d;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #14b8a6;
-      --accent-2: #f59e0b;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #f5f2e8;
+      --surface: #ffffff;
+      --surface-soft: #faf8f2;
+      --ink: #12211b;
+      --muted: #5b6862;
+      --emerald: #0d5436;
+      --emerald-dark: #083b25;
+      --emerald-tint: #e6f2ec;
+      --amber: #f59e0b;
+      --amber-tint: #fef3c7;
+      --danger: #dc2626;
+      --danger-tint: #fee2e2;
+      --blue-tint: #e0f2fe;
+      --blue: #0369a1;
+      --line: #e5e0d5;
+      --shadow: 0 6px 22px rgba(18, 33, 27, 0.05);
+      --radius: 22px;
     }
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
     }
-    header {
+
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
+      z-index: 25;
+      background: rgba(245, 242, 232, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
-    .brand {
+
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
-      font-size: 1.15rem;
+      cursor: pointer;
     }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(20, 184, 166, 0.14);
-      border: 1px solid rgba(20, 184, 166, 0.45);
+
+    .app-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
       display: grid;
       place-items: center;
+      box-shadow: 0 6px 14px rgba(13, 84, 54, 0.22);
+      position: relative;
+      flex-shrink: 0;
     }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    select, button, input {
-      font-family: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 0.92rem;
+
+    .app-mark::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--amber);
+      bottom: -2px;
+      inset-inline-end: -2px;
+      border: 2px solid var(--bg);
     }
-    button { cursor: pointer; font-weight: 700; transition: 0.15s; }
-    button.primary { background: var(--accent); color: #042f2e; border: none; }
-    button.warn { background: var(--accent-2); color: #1c1917; border: none; }
-    button.danger { background: var(--danger); color: #fff; border: none; padding: 6px 10px; }
-    .container { max-width: 980px; margin: 18px auto; padding: 0 14px; }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+
+    .brand-text {
+      font-weight: 800;
+      font-size: 1.3rem;
+      line-height: 1.1;
     }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pill-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .pill-btn.emerald {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 6px; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .row-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .row-form input, .row-form select { flex: 1; min-width: 130px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: start;
+
+    .hero-card {
+      background: linear-gradient(145deg, var(--emerald), var(--emerald-dark));
+      color: #ffffff;
+      border: none;
+      border-radius: 26px;
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(13, 84, 54, 0.22);
+    }
+
+    .tag-amber {
+      display: inline-block;
+      background: var(--amber);
+      color: #18181b;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 0 0 10px;
+    }
+
+    .hero-desc {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #141414;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 16px;
+      font-weight: 700;
       font-size: 0.9rem;
+      cursor: pointer;
     }
-    .badge-in { color: var(--ok); font-weight: 700; }
-    .badge-out { color: var(--danger); font-weight: 700; }
-    .nav {
+
+    .btn-danger-soft {
+      background: var(--danger-tint);
+      color: var(--danger);
+      border: none;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .feature-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--emerald-tint);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-box {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .stat-card.highlight {
+      background: linear-gradient(145deg, var(--emerald), var(--emerald-dark));
+      color: #fff;
+      border: none;
+    }
+
+    .big-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin: 12px 0 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 0.94rem;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .choice-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 11px 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .choice-btn.active {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .cal-head {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      border: 1px dashed var(--line);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .cal-day.full { background: var(--emerald-tint); border-style: solid; border-color: var(--emerald); color: var(--emerald); }
+    .cal-day.half { background: var(--amber-tint); border-style: solid; border-color: var(--amber); color: #92400e; }
+    .cal-day.off { background: var(--blue-tint); border-style: solid; border-color: var(--blue); color: var(--blue); }
+    .cal-day.absent { background: var(--danger-tint); border-style: solid; border-color: var(--danger); color: var(--danger); }
+    .cal-day.today { outline: 2px solid var(--emerald-dark); }
+
+    .badge-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .chip-ok { background: var(--emerald-tint); color: var(--emerald); }
+    .chip-warn { background: var(--amber-tint); color: #92400e; }
+    .chip-info { background: var(--blue-tint); color: var(--blue); }
+
+    .item-row {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .stars-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .star-btn {
+      font-size: 1.5rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+
+    .star-btn.on {
+      color: var(--amber);
+      background: var(--amber-tint);
+      border-color: var(--amber);
+    }
+
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 30;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 6px 4px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
     }
-    .nav button {
+
+    .nav-item {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 0.85rem;
-      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .nav button.active { color: var(--accent); }
-    .hidden { display: none; }
+
+    .nav-item .ico { font-size: 1.05rem; }
+    .nav-item.active { color: var(--emerald); }
+    .nav-item.owner-tab { color: #92400e; }
+    .nav-item.owner-tab.active { color: var(--emerald-dark); font-weight: 800; }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--emerald-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="brand-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="3" width="18" height="18" rx="4" stroke="#14b8a6" stroke-width="2.2" />
-          <circle cx="12" cy="12" r="4" fill="#f59e0b" />
+  <header class="topbar">
+    <div class="brand-group" onclick="openTab('home')" title="حسابي">
+      <div class="app-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="5" width="18" height="14" rx="3" stroke="#ffffff" stroke-width="2" />
+          <path d="M3 10h18" stroke="#ffffff" stroke-width="2" />
+          <circle cx="17" cy="15" r="2" fill="#f59e0b" />
         </svg>
-      </span>
-      <span id="brandTitle">حسابي · Hisabi</span>
+      </div>
+      <div>
+        <div class="brand-text">حسابي</div>
+        <div class="brand-sub" id="topMeta">بناء · أسبوعي · شيكل</div>
+      </div>
     </div>
-    <div class="controls">
-      <select id="currencySelect" aria-label="العملة">
-        <option value="ILS">شيكل (₪)</option>
-        <option value="JOD">دينار (د.أ)</option>
-        <option value="USD">دولار ($)</option>
-      </select>
-      <button id="toggleLangBtn" type="button">English</button>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="pill-btn" onclick="openTab('owner')">🔒 المالك</button>
+      <button type="button" class="pill-btn emerald" id="topActionBtn" onclick="handleTopAction()">تعديل شغلي</button>
     </div>
   </header>
 
-  <main class="container">
-    <section id="tab-overview">
-      <div class="grid-4">
-        <div class="card">
-          <div class="muted" id="lblBalance">الرصيد الحالي</div>
-          <div class="stat-val" id="statBalance">0.00</div>
+  <main class="wrap">
+    <!-- 1. الرئيسية -->
+    <section id="view-home">
+      <div id="welcomeBanner" class="hero-card">
+        <span class="tag-amber">للعمال بكل المهن</span>
+        <h1 class="hero-title">اعرف قديش إلك وقديش وصلك، بدون دفتر وقلم</h1>
+        <p class="hero-desc">
+          سجّل دوامك وسلفك يوم بيوم، وحسابي بيحسبلك المستحق والمتبقي لحاله — مياومة، شهري، أسبوعي، أو ساعي.
+        </p>
+        <button type="button" class="btn-amber" onclick="startAppFromWelcome()">افتح حسابي</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="muted">أهلاً فيك</div>
+            <div class="section-title" id="homeJobHeadline">بناء · أسبوعي</div>
+          </div>
+          <button type="button" class="pill-btn" onclick="openTab('work')">تعديل شغلي</button>
         </div>
-        <div class="card">
-          <div class="muted" id="lblIncome">إجمالي الدخل</div>
-          <div class="stat-val badge-in" id="statIncome">0.00</div>
-        </div>
-        <div class="card">
-          <div class="muted" id="lblExpense">إجمالي المصاريف</div>
-          <div class="stat-val badge-out" id="statExpense">0.00</div>
-        </div>
-        <div class="card">
-          <div class="muted" id="lblWages">الأجور المستحقة</div>
-          <div class="stat-val" id="statWages">0.00</div>
+      </div>
+
+      <div class="hero-card">
+        <div class="muted" style="color:rgba(255,255,255,0.85)" id="homeMonthLabel">المتبقي لك عن هذا الشهر</div>
+        <div class="big-num" id="homeMonthRem">₪ 0</div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="mini-box">
+            <div class="muted" style="color:rgba(255,255,255,0.8)">الواصل / المسحوب</div>
+            <div style="font-size:1.25rem; font-weight:800; margin-top:4px;" id="homeMonthTaken">₪ 0</div>
+          </div>
+          <div class="mini-box">
+            <div class="muted" style="color:rgba(255,255,255,0.8)">المستحق / الدخل</div>
+            <div style="font-size:1.25rem; font-weight:800; margin-top:4px;" id="homeMonthEarned">₪ 0</div>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <strong id="lblQuickAdd">إضافة حركة جديدة (دخل أو مصروف)</strong>
-        <form id="txForm" class="row-form">
-          <select id="txType">
-            <option value="expense" id="optExpense">مصروف</option>
-            <option value="income" id="optIncome">دخل</option>
-          </select>
-          <input id="txAmount" type="number" step="0.01" placeholder="المبلغ" required />
-          <input id="txNote" type="text" placeholder="مثال: مواد، أجور، دفعة زبون" required />
-          <button type="submit" class="primary" id="btnAddTx">إضافة</button>
-        </form>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">دوام اليوم</div>
+          <span class="muted" id="todayDateLabel"></span>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="choice-btn" id="btnTodayFull" onclick="setTodayStatus('full')">يوم كامل</button>
+          <button type="button" class="choice-btn" id="btnTodayHalf" onclick="setTodayStatus('half')">نصف يوم</button>
+          <button type="button" class="choice-btn" id="btnTodayOff" onclick="setTodayStatus('off')">عطلة / إجازة</button>
+          <button type="button" class="choice-btn" id="btnTodayAbsent" onclick="setTodayStatus('absent')">غياب</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn-soft" onclick="openTab('attendance')">الساعات والأوفر تايم</button>
+          <span class="muted" id="todayStatusNote">لسا ما سجّلت دوام اليوم.</span>
+        </div>
       </div>
 
       <div class="card">
-        <strong id="lblRecent">سجل الحركات المالية</strong>
-        <table>
-          <thead>
-            <tr>
-              <th id="thDesc">البيان</th>
-              <th id="thType">النوع</th>
-              <th id="thAmt">المبلغ</th>
-              <th id="thDel">حذف</th>
-            </tr>
-          </thead>
-          <tbody id="txBody"></tbody>
-        </table>
+        <div class="feature-row">
+          <div class="feature-icon">📅</div>
+          <div>
+            <strong>سجّل دوامك</strong>
+            <div class="muted">يوم كامل، نصف يوم، عطلة أو غياب، مع الساعات والأوفر تايم.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="feature-row">
+          <div class="feature-icon">👛</div>
+          <div>
+            <strong>سجّل سلفك</strong>
+            <div class="muted">كل سلفة أو قبضة بتاريخها وملاحظتها، وبتنخصم تلقائياً.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="feature-row">
+          <div class="feature-icon">📋</div>
+          <div>
+            <strong>اعرف حسابك</strong>
+            <div class="muted">المستحق، الواصل، والمتبقي لك: جرد أسبوعي وشهري وسنوي.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="muted">المتبقي لك هذا الأسبوع</div>
+          <div class="big-num" id="homeWeekRem">₪ 0</div>
+        </div>
+        <div class="card">
+          <div class="muted">المتبقي لك من البداية</div>
+          <div class="big-num" id="homeTotalRem">₪ 0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="muted">موعد القبض القادم</div>
+        <div style="font-size:1.25rem; font-weight:800; margin-top:4px;" id="nextPayLabel"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">آخر السلف والقبضات</div>
+        <div class="muted" id="homeRecentAdvances">ما في سلف أو قبضات مسجّلة.</div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="btn-soft" onclick="openTab('advances')">كل السلف والقبضات &lt;</button>
+          <button type="button" class="btn-soft" onclick="openTab('reports')">تقارير الجرد &lt;</button>
+        </div>
       </div>
     </section>
 
-    <section id="tab-wages" class="hidden">
+    <!-- 2. الدوام -->
+    <section id="view-attendance" class="hidden">
       <div class="card">
-        <strong id="lblAddWorker">إضافة عامل أو يومية</strong>
-        <form id="workerForm" class="row-form">
-          <input id="wName" type="text" placeholder="اسم العامل" required />
-          <input id="wRate" type="number" step="0.01" placeholder="أجر اليوم" required />
-          <input id="wDays" type="number" step="0.5" placeholder="عدد الأيام" value="1" required />
-          <button type="submit" class="warn" id="btnAddWorker">حفظ الأجر</button>
-        </form>
+        <div class="section-title">تسجيل الدوام</div>
+        <div class="muted">اضغط على أي يوم لتسجيله أو تعديله أو حذفه.</div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-soft" onclick="changeMonth(-1)">&lt; السابق</button>
+          <strong id="calMonthTitle" style="font-size:1.05rem;"></strong>
+          <button type="button" class="btn-soft" onclick="changeMonth(1)">التالي &gt;</button>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <button type="button" class="choice-btn" onclick="applySelectedDay('full')">● يوم كامل</button>
+          <button type="button" class="choice-btn" onclick="applySelectedDay('half')">● نصف يوم</button>
+          <button type="button" class="choice-btn" onclick="applySelectedDay('off')">● عطلة / إجازة</button>
+          <button type="button" class="choice-btn" onclick="applySelectedDay('absent')">● غياب</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="dayHoursInput">ساعات العمل</label>
+            <input type="number" id="dayHoursInput" step="0.5" min="0" value="8" />
+          </div>
+          <div>
+            <label for="dayOtInput">+ ساعات إضافية (أوفر تايم)</label>
+            <input type="number" id="dayOtInput" step="0.5" min="0" value="0" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn-emerald" onclick="saveSelectedDayHours()">حفظ الساعات لليوم المحدد (<span id="selectedDateText"></span>)</button>
+          <button type="button" class="btn-danger-soft" onclick="clearSelectedDay()">حذف تسجيل اليوم</button>
+        </div>
       </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="muted">المستحق / الدخل</div>
+          <div class="big-num" id="attEarned">₪ 0</div>
+        </div>
+        <div class="card">
+          <div class="muted">الواصل / المسحوب</div>
+          <div class="big-num" id="attTaken">₪ 0</div>
+        </div>
+      </div>
+
+      <div class="stat-card highlight" style="margin-bottom:14px;">
+        <div class="muted" style="color:rgba(255,255,255,0.85)">المتبقي له</div>
+        <div class="big-num" id="attRem">₪ 0</div>
+      </div>
+
       <div class="card">
-        <strong id="lblWorkersList">سجل العمال والأجور</strong>
-        <table>
-          <thead>
-            <tr>
-              <th id="thWName">الاسم</th>
-              <th id="thWRate">الأجر/يوم</th>
-              <th id="thWDays">الأيام</th>
-              <th id="thWTotal">الإجمالي</th>
-              <th id="thWDel">حذف</th>
-            </tr>
-          </thead>
-          <tbody id="workersBody"></tbody>
-        </table>
+        <div class="section-title">أيام هذا الشهر</div>
+        <div id="monthDaysList" class="muted">لا توجد أيام مسجّلة في هذا الشهر بعد.</div>
+      </div>
+    </section>
+
+    <!-- 3. السلف والقبضات -->
+    <section id="view-advances" class="hidden">
+      <div class="card">
+        <div class="section-title">السلف والقبضات</div>
+        <div class="muted">كل مبلغ بتسجّله هون بينخصم من المستحق تلقائياً.</div>
+      </div>
+
+      <div class="card">
+        <div class="muted">مجموع الواصل / المسحوب</div>
+        <div class="big-num" id="advTotalTaken">₪ 0</div>
+      </div>
+
+      <div class="stat-card highlight" style="margin-bottom:14px;">
+        <div class="muted" style="color:rgba(255,255,255,0.85)">المتبقي له من البداية</div>
+        <div class="big-num" id="advTotalRem">₪ 0</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">إضافة مبلغ</div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="choice-btn active" id="btnTypeAdvance" onclick="setAdvanceKind('advance')">سلفة</button>
+          <button type="button" class="choice-btn" id="btnTypePayout" onclick="setAdvanceKind('payout')">قبضة / مبلغ مقبوض</button>
+        </div>
+
+        <label for="advAmountInput">المبلغ</label>
+        <input type="number" id="advAmountInput" step="0.01" min="0" placeholder="0" />
+
+        <label for="advDateInput">التاريخ</label>
+        <input type="date" id="advDateInput" />
+
+        <label for="advNoteInput">ملاحظة</label>
+        <input type="text" id="advNoteInput" placeholder="مثلاً: سلفة للبيت" />
+
+        <button type="button" class="btn-emerald" style="width:100%; margin-top:14px;" onclick="addAdvanceRecord()">إضافة</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">السجل</div>
+        <div id="advancesList" class="muted">ما في مبالغ مسجّلة.</div>
+      </div>
+    </section>
+
+    <!-- 4. الجرد -->
+    <section id="view-reports" class="hidden">
+      <div class="card">
+        <div class="section-title">تقارير الجرد</div>
+        <div class="muted">المستحق، الواصل، والمتبقي له عن كل فترة.</div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <button type="button" class="choice-btn" id="repWeekly" onclick="setReportPeriod('weekly')">جرد أسبوعي</button>
+          <button type="button" class="choice-btn active" id="repMonthly" onclick="setReportPeriod('monthly')">جرد شهري</button>
+          <button type="button" class="choice-btn" id="repYearly" onclick="setReportPeriod('yearly')">جرد سنوي</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
+          <button type="button" class="btn-soft" onclick="changeReportOffset(-1)">&lt; السابق</button>
+          <strong id="reportPeriodLabel"></strong>
+          <button type="button" class="btn-soft" onclick="changeReportOffset(1)">التالي &gt;</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="muted">المستحق / الدخل</div>
+        <div class="big-num" id="repEarned">₪ 0</div>
+      </div>
+
+      <div class="card">
+        <div class="muted">الواصل / المسحوب</div>
+        <div class="big-num" id="repTaken">₪ 0</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div class="muted" style="color:rgba(255,255,255,0.85)">المتبقي له</div>
+        <div class="big-num" id="repRem">₪ 0</div>
+      </div>
+    </section>
+
+    <!-- 5. شغلي والإعدادات -->
+    <section id="view-work" class="hidden">
+      <div class="card">
+        <div class="section-title">شغلي والإعدادات</div>
+        <div class="muted">أي تغيير هون بينطبق فوراً على كل الحسابات.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">العملة</div>
+        <div class="muted">العملة المختارة بتظهر على كل المبالغ: الأجور، السلف، والجرد.</div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button type="button" class="choice-btn" data-cur="ILS" onclick="setCurrency('ILS')">شيكل ₪</button>
+          <button type="button" class="choice-btn" data-cur="USD" onclick="setCurrency('USD')">دولار $</button>
+          <button type="button" class="choice-btn" data-cur="JOD" onclick="setCurrency('JOD')">دينار د.أ</button>
+          <button type="button" class="choice-btn" data-cur="OTHER" onclick="setCurrency('OTHER')">عملة أخرى</button>
+        </div>
+        <div id="customCurBox" class="hidden" style="margin-top:10px;">
+          <label for="customCurInput">رمز العملة المخصصة</label>
+          <input type="text" id="customCurInput" placeholder="مثلاً: ر.س أو €" oninput="setCustomCurrency(this.value)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">شو شغلك؟</div>
+        <div class="muted">اختر من القائمة أو اكتب شغلك بنفسك.</div>
+        <div class="grid-3" style="margin-top:12px;" id="jobPresets">
+          <button type="button" class="choice-btn" onclick="selectJobPreset('بناء')">بناء</button>
+          <button type="button" class="choice-btn" onclick="selectJobPreset('عمار')">عمار</button>
+          <button type="button" class="choice-btn" onclick="selectJobPreset('محل')">محل</button>
+          <button type="button" class="choice-btn" onclick="selectJobPreset('مخازن')">مخازن</button>
+          <button type="button" class="choice-btn" onclick="selectJobPreset('مطعم/كافيه')">مطعم/كافيه</button>
+          <button type="button" class="choice-btn" onclick="selectJobPreset('توصيل')">توصيل</button>
+          <button type="button" class="choice-btn" onclick="selectJobPreset('ورشة')">ورشة</button>
+        </div>
+
+        <label for="customJobInput">أو اكتب شغلك</label>
+        <input type="text" id="customJobInput" oninput="setCustomJob(this.value)" placeholder="بناء" />
+      </div>
+
+      <div class="card">
+        <div class="section-title">نظام القبض والأجر اليومي</div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="choice-btn" data-pay="أسبوعي" onclick="setPaySystem('أسبوعي')">أسبوعي</button>
+          <button type="button" class="choice-btn" data-pay="شهري" onclick="setPaySystem('شهري')">شهري</button>
+          <button type="button" class="choice-btn" data-pay="مياومة" onclick="setPaySystem('مياومة')">مياومة</button>
+          <button type="button" class="choice-btn" data-pay="ساعي" onclick="setPaySystem('ساعي')">ساعي</button>
+        </div>
+
+        <label for="dailyRateInput">أجر اليوم الكامل (افتراضي 150)</label>
+        <input type="number" id="dailyRateInput" step="1" min="1" onchange="setDailyRate(this.value)" />
+      </div>
+    </section>
+
+    <!-- 6. قسم المعلم -->
+    <section id="view-teacher" class="hidden">
+      <div class="card">
+        <div class="section-title">قسم المعلم</div>
+        <div class="muted">احفظ بيانات المعلم أو صاحب الورشة/المشروع وملاحظات الاتفاق والمتابعة.</div>
+
+        <label for="teacherNameInput">اسم المعلم / المسؤول</label>
+        <input type="text" id="teacherNameInput" placeholder="مثلاً: أبو محمد - معلم بناء" />
+
+        <label for="teacherPhoneInput">رقم التواصل أو واتساب</label>
+        <input type="text" id="teacherPhoneInput" placeholder="059-000-0000" />
+
+        <label for="teacherTermsInput">اتفاق الدوام والقبض والملاحظات</label>
+        <textarea id="teacherTermsInput" placeholder="مثلاً: الدوام من 8 صباحاً لـ 4 عصراً، والقبض كل خميس..."></textarea>
+
+        <button type="button" class="btn-emerald" style="margin-top:12px;" onclick="saveTeacherProfile()">حفظ بيانات المعلم</button>
+      </div>
+
+      <div class="card" id="teacherSummaryCard">
+        <div class="section-title">ملخص المعلم الحالي</div>
+        <div id="teacherSummaryContent" class="muted">لم يتم حفظ بيانات معلم بعد.</div>
+      </div>
+    </section>
+
+    <!-- 7. قسم التقييم -->
+    <section id="view-rating" class="hidden">
+      <div class="card">
+        <div class="section-title">قسم التقييم</div>
+        <div class="muted">قيّم تجربتك مع الشغل أو نظام الحساب واكتب ملاحظتك.</div>
+
+        <label>اختر التقييم</label>
+        <div class="stars-row" id="starsContainer">
+          <button type="button" class="star-btn on" data-v="1" onclick="pickRating(1)">★</button>
+          <button type="button" class="star-btn on" data-v="2" onclick="pickRating(2)">★</button>
+          <button type="button" class="star-btn on" data-v="3" onclick="pickRating(3)">★</button>
+          <button type="button" class="star-btn on" data-v="4" onclick="pickRating(4)">★</button>
+          <button type="button" class="star-btn on" data-v="5" onclick="pickRating(5)">★</button>
+        </div>
+
+        <label for="ratingNoteInput">ملاحظة التقييم</label>
+        <textarea id="ratingNoteInput" placeholder="اكتب رأيك أو ملاحظتك حول الشغل أو التطبيق..."></textarea>
+
+        <button type="button" class="btn-emerald" style="margin-top:12px;" onclick="submitRating()">إرسال التقييم</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">سجل التقييمات</div>
+        <div id="ratingsList" class="muted">لا توجد تقييمات مسجّلة بعد.</div>
+      </div>
+    </section>
+
+    <!-- 8. التواصل مع الدعم الفني + الصفحة السرية للمالك -->
+    <section id="view-support" class="hidden">
+      <div class="card">
+        <div class="section-title">التواصل مع الدعم الفني</div>
+        <div class="muted">واجهتك مشكلة أو عندك اقتراح؟ ابعث رسالة للدعم الفني وراح تبقى محفوظة للمتابعة.</div>
+
+        <label for="supportCategory">نوع الرسالة</label>
+        <select id="supportCategory">
+          <option value="مشكلة في الحسابات أو الدوام">مشكلة في الحسابات أو الدوام</option>
+          <option value="ملاحظة على التصميم أو المظهر">ملاحظة على التصميم أو المظهر</option>
+          <option value="اقتراح ميزة جديدة">اقتراح ميزة جديدة</option>
+          <option value="استفسار عام">استفسار عام</option>
+        </select>
+
+        <label for="supportMessage">تفاصيل الرسالة</label>
+        <textarea id="supportMessage" placeholder="اشرح اللي صار معك بوضوح..."></textarea>
+
+        <button type="button" class="btn-emerald" style="margin-top:12px;" onclick="submitSupportTicket()">إرسال للدعم الفني</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">رسائلي المرسلة للدعم</div>
+        <div id="supportList" class="muted">لا توجد رسائل مرسلة بعد.</div>
+      </div>
+    </section>
+
+    <!-- الصفحة السرية الخاصة بالمالك -->
+    <section id="view-owner" class="hidden">
+      <div id="ownerLockBox" class="hero-card">
+        <span class="tag-amber">منطقة المالك السرية</span>
+        <h2 class="hero-title" style="font-size:1.35rem;">دخول لوحة المالك</h2>
+        <p class="hero-desc">أدخل رمز PIN السري للوصول إلى إدارة التقييمات، رسائل الدعم الفني، إعدادات الرمز، والنسخ الاحتياطي.</p>
+        <input type="password" id="ownerPinInput" placeholder="أدخل رمز PIN (الافتراضي: 2026)" style="background:#fff; color:#12211b; margin-bottom:12px;" />
+        <button type="button" class="btn-amber" onclick="unlockOwnerPanel()">فتح لوحة المالك</button>
+      </div>
+
+      <div id="ownerDashboard" class="hidden">
+        <div class="hero-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span class="tag-amber">لوحة المالك مفعّلة</span>
+              <h2 class="hero-title" style="font-size:1.35rem; margin:4px 0 0;">إدارة تطبيق حسابي</h2>
+            </div>
+            <button type="button" class="pill-btn" onclick="lockOwnerPanel()">قفل اللوحة</button>
+          </div>
+          <div class="grid-3" style="margin-top:14px;">
+            <div class="mini-box">
+              <div class="muted" style="color:rgba(255,255,255,0.8)">أيام الدوام</div>
+              <div style="font-size:1.25rem; font-weight:800;" id="ownerAttCount">0</div>
+            </div>
+            <div class="mini-box">
+              <div class="muted" style="color:rgba(255,255,255,0.8)">التقييمات</div>
+              <div style="font-size:1.25rem; font-weight:800;" id="ownerRatingsCount">0</div>
+            </div>
+            <div class="mini-box">
+              <div class="muted" style="color:rgba(255,255,255,0.8)">رسائل الدعم</div>
+              <div style="font-size:1.25rem; font-weight:800;" id="ownerSupportCount">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">تذاكر ورسائل الدعم الفني</div>
+          <div id="ownerSupportTickets" class="muted">لا توجد رسائل دعم حالياً.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">التقييمات الواردة</div>
+          <div id="ownerRatingsReview" class="muted">لا توجد تقييمات حالياً.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">أمان المالك والنسخ الاحتياطي</div>
+          <label for="newOwnerPinInput">تغيير رمز PIN السري للمالك</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newOwnerPinInput" placeholder="رمز PIN جديد (4 أرقام فأكثر)" />
+            <button type="button" class="btn-emerald" onclick="updateOwnerPin()">تحديث الرمز</button>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" class="btn-soft" onclick="exportAllData()">تصدير نسخة احتياطية (JSON)</button>
+            <button type="button" class="btn-danger-soft" onclick="resetAllAppData()">مسح جميع بيانات التطبيق</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <nav class="nav">
-    <button type="button" class="active" data-tab="tab-overview" id="navOverview">الحسابات</button>
-    <button type="button" data-tab="tab-wages" id="navWages">الأجور</button>
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button type="button" class="nav-item active" data-view="home" onclick="openTab('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button type="button" class="nav-item" data-view="attendance" onclick="openTab('attendance')"><span class="ico">📅</span><span>الدوام</span></button>
+    <button type="button" class="nav-item" data-view="advances" onclick="openTab('advances')"><span class="ico">👛</span><span>السلف</span></button>
+    <button type="button" class="nav-item" data-view="reports" onclick="openTab('reports')"><span class="ico">📋</span><span>الجرد</span></button>
+    <button type="button" class="nav-item" data-view="work" onclick="openTab('work')"><span class="ico">💼</span><span>شغلي</span></button>
+    <button type="button" class="nav-item" data-view="teacher" onclick="openTab('teacher')"><span class="ico">👷</span><span>المعلم</span></button>
+    <button type="button" class="nav-item" data-view="rating" onclick="openTab('rating')"><span class="ico">⭐</span><span>التقييم</span></button>
+    <button type="button" class="nav-item owner-tab" data-view="support" onclick="openTab('support')"><span class="ico">🎧</span><span>الدعم</span></button>
   </nav>
 
+  <div id="toastEl" class="toast hidden"></div>
+
   <script>
-    const STORAGE_KEY = 'hisabi_app_v1';
-    const symbols = { ILS: '₪', JOD: 'د.أ', USD: '$' };
-    const i18n = {
-      ar: {
-        brand: 'حسابي · Hisabi',
-        toggleLang: 'English',
-        balance: 'الرصيد الحالي',
-        income: 'إجمالي الدخل',
-        expense: 'إجمالي المصاريف',
-        wages: 'الأجور المستحقة',
-        quickAdd: 'إضافة حركة جديدة (دخل أو مصروف)',
-        optExpense: 'مصروف',
-        optIncome: 'دخل',
-        amountPh: 'المبلغ',
-        notePh: 'مثال: مواد، أجور، دفعة زبون',
-        addBtn: 'إضافة',
-        recent: 'سجل الحركات المالية',
-        thDesc: 'البيان',
-        thType: 'النوع',
-        thAmt: 'المبلغ',
-        thDel: 'حذف',
-        addWorker: 'إضافة عامل أو يومية',
-        wNamePh: 'اسم العامل',
-        wRatePh: 'أجر اليوم',
-        wDaysPh: 'عدد الأيام',
-        saveWage: 'حفظ الأجر',
-        workersList: 'سجل العمال والأجور',
-        thWName: 'الاسم',
-        thWRate: 'الأجر/يوم',
-        thWDays: 'الأيام',
-        thWTotal: 'الإجمالي',
-        navOverview: 'الحسابات',
-        navWages: 'الأجور'
-      },
-      en: {
-        brand: 'Hisabi · حسابي',
-        toggleLang: 'العربية',
-        balance: 'Current Balance',
-        income: 'Total Income',
-        expense: 'Total Expenses',
-        wages: 'Pending Wages',
-        quickAdd: 'Quick Transaction (Income or Expense)',
-        optExpense: 'Expense',
-        optIncome: 'Income',
-        amountPh: 'Amount',
-        notePh: 'e.g. Materials, wages, client payment',
-        addBtn: 'Add',
-        recent: 'Transactions Log',
-        thDesc: 'Description',
-        thType: 'Type',
-        thAmt: 'Amount',
-        thDel: 'Delete',
-        addWorker: 'Add Worker / Day Wage',
-        wNamePh: 'Worker name',
-        wRatePh: 'Daily rate',
-        wDaysPh: 'Days',
-        saveWage: 'Save Wage',
-        workersList: 'Workers & Wages Log',
-        thWName: 'Name',
-        thWRate: 'Rate/Day',
-        thWDays: 'Days',
-        thWTotal: 'Total',
-        navOverview: 'Overview',
-        navWages: 'Wages'
-      }
-    };
+    const STORAGE_KEY = 'hisabi_complete_v2';
+    const curSymbols = { ILS: '₪', USD: '$', JOD: 'د.أ' };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
-      lang: 'ar',
+    const defaultState = {
+      started: false,
       currency: 'ILS',
-      transactions: [],
-      workers: []
+      customCurrency: 'ر.س',
+      job: 'بناء',
+      paySystem: 'أسبوعي',
+      dailyRate: 150,
+      attendance: {}, // 'YYYY-MM-DD': { status: 'full'|'half'|'off'|'absent', hours: 8, overtime: 0 }
+      advances: [],   // { id, kind: 'advance'|'payout', amount, date, note }
+      teacher: { name: '', phone: '', terms: '' },
+      ratings: [],    // { id, stars, note, date }
+      support: [],    // { id, category, message, date, status }
+      ownerPin: '2026',
+      ownerUnlocked: false
     };
 
-    function save() {
+    let state = loadState();
+    let calCursor = new Date();
+    let selectedDateStr = toDateStr(new Date());
+    let advanceKind = 'advance';
+    let reportPeriod = 'monthly';
+    let reportOffset = 0;
+    let currentRatingStars = 5;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
+      renderAll();
     }
 
-    function fmt(num) {
-      const sym = symbols[state.currency] || '';
-      return `${Number(num || 0).toFixed(2)} ${sym}`;
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
-    function applyTexts() {
-      const t = i18n[state.lang] || i18n.ar;
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('brandTitle').textContent = t.brand;
-      document.getElementById('toggleLangBtn').textContent = t.toggleLang;
-      document.getElementById('lblBalance').textContent = t.balance;
-      document.getElementById('lblIncome').textContent = t.income;
-      document.getElementById('lblExpense').textContent = t.expense;
-      document.getElementById('lblWages').textContent = t.wages;
-      document.getElementById('lblQuickAdd').textContent = t.quickAdd;
-      document.getElementById('optExpense').textContent = t.optExpense;
-      document.getElementById('optIncome').textContent = t.optIncome;
-      document.getElementById('txAmount').placeholder = t.amountPh;
-      document.getElementById('txNote').placeholder = t.notePh;
-      document.getElementById('btnAddTx').textContent = t.addBtn;
-      document.getElementById('lblRecent').textContent = t.recent;
-      document.getElementById('thDesc').textContent = t.thDesc;
-      document.getElementById('thType').textContent = t.thType;
-      document.getElementById('thAmt').textContent = t.thAmt;
-      document.getElementById('thDel').textContent = t.thDel;
-      document.getElementById('lblAddWorker').textContent = t.addWorker;
-      document.getElementById('wName').placeholder = t.wNamePh;
-      document.getElementById('wRate').placeholder = t.wRatePh;
-      document.getElementById('wDays').placeholder = t.wDaysPh;
-      document.getElementById('btnAddWorker').textContent = t.saveWage;
-      document.getElementById('lblWorkersList').textContent = t.workersList;
-      document.getElementById('thWName').textContent = t.thWName;
-      document.getElementById('thWRate').textContent = t.thWRate;
-      document.getElementById('thWDays').textContent = t.thWDays;
-      document.getElementById('thWTotal').textContent = t.thWTotal;
-      document.getElementById('thWDel').textContent = t.thDel;
-      document.getElementById('navOverview').textContent = t.navOverview;
-      document.getElementById('navWages').textContent = t.navWages;
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    function render() {
-      applyTexts();
-      const t = i18n[state.lang] || i18n.ar;
-      document.getElementById('currencySelect').value = state.currency;
+    function fmtMoney(num) {
+      const sym = state.currency === 'OTHER' ? (state.customCurrency || '¤') : (curSymbols[state.currency] || '₪');
+      const val = Number(num || 0);
+      const formatted = Number.isInteger(val) ? String(val) : val.toFixed(2);
+      return `${sym} ${formatted}`;
+    }
 
-      const income = state.transactions.filter(x => x.type === 'income').reduce((a, b) => a + b.amount, 0);
-      const expense = state.transactions.filter(x => x.type === 'expense').reduce((a, b) => a + b.amount, 0);
-      const wages = state.workers.reduce((a, w) => a + (w.rate * w.days), 0);
-      const balance = income - expense - wages;
+    function dayEarnedAmount(rec) {
+      if (!rec) return 0;
+      const rate = Number(state.dailyRate || 150);
+      const hourly = rate / 8;
+      const ot = Number(rec.overtime || 0) * hourly * 1.25;
+      if (rec.status === 'full') return rate + ot;
+      if (rec.status === 'half') return (rate * 0.5) + ot;
+      return ot;
+    }
 
-      document.getElementById('statBalance').textContent = fmt(balance);
-      document.getElementById('statIncome').textContent = fmt(income);
-      document.getElementById('statExpense').textContent = fmt(expense);
-      document.getElementById('statWages').textContent = fmt(wages);
+    function calcRangeTotals(startStr, endStr) {
+      let earned = 0;
+      Object.entries(state.attendance).forEach(([dStr, rec]) => {
+        if (dStr >= startStr && dStr <= endStr) earned += dayEarnedAmount(rec);
+      });
+      let taken = 0;
+      state.advances.forEach(item => {
+        if (item.date >= startStr && item.date <= endStr) taken += Number(item.amount || 0);
+      });
+      return { earned, taken, rem: earned - taken };
+    }
 
-      const txBody = document.getElementById('txBody');
-      txBody.innerHTML = '';
-      state.transactions.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        const typeLabel = item.type === 'income' ? t.optIncome : t.optExpense;
-        tr.innerHTML = `
-          <td>${item.note}</td>
-          <td class="${item.type === 'income' ? 'badge-in' : 'badge-out'}">${typeLabel}</td>
-          <td>${fmt(item.amount)}</td>
-          <td><button type="button" class="danger" onclick="delTx(${idx})">×</button></td>
+    function openTab(tabName) {
+      ['home', 'attendance', 'advances', 'reports', 'work', 'teacher', 'rating', 'support', 'owner'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.toggle('hidden', v !== tabName);
+      });
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleTopAction() {
+      openTab('work');
+    }
+
+    function startAppFromWelcome() {
+      state.started = true;
+      saveState();
+      showToast('تم فتح حسابي بنجاح');
+    }
+
+    function setTodayStatus(status) {
+      const today = toDateStr(new Date());
+      const prev = state.attendance[today] || { hours: 8, overtime: 0 };
+      state.attendance[today] = {
+        status,
+        hours: status === 'absent' ? 0 : (status === 'half' ? 4 : (prev.hours || 8)),
+        overtime: prev.overtime || 0
+      };
+      selectedDateStr = today;
+      saveState();
+      showToast('تم تسجيل دوام اليوم');
+    }
+
+    function changeMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderAttendance();
+    }
+
+    function selectCalendarDay(dStr) {
+      selectedDateStr = dStr;
+      const rec = state.attendance[dStr];
+      document.getElementById('dayHoursInput').value = rec?.hours ?? 8;
+      document.getElementById('dayOtInput').value = rec?.overtime ?? 0;
+      renderAttendance();
+    }
+
+    function applySelectedDay(status) {
+      const hours = parseFloat(document.getElementById('dayHoursInput').value) || 0;
+      const overtime = parseFloat(document.getElementById('dayOtInput').value) || 0;
+      state.attendance[selectedDateStr] = {
+        status,
+        hours: status === 'absent' ? 0 : hours,
+        overtime
+      };
+      saveState();
+      showToast(`تم تسجيل ${selectedDateStr}`);
+    }
+
+    function saveSelectedDayHours() {
+      const hours = parseFloat(document.getElementById('dayHoursInput').value) || 0;
+      const overtime = parseFloat(document.getElementById('dayOtInput').value) || 0;
+      const prev = state.attendance[selectedDateStr] || { status: 'full' };
+      state.attendance[selectedDateStr] = { ...prev, hours, overtime };
+      saveState();
+      showToast('تم حفظ الساعات والأوفر تايم');
+    }
+
+    function clearSelectedDay() {
+      delete state.attendance[selectedDateStr];
+      saveState();
+      showToast('تم حذف تسجيل اليوم');
+    }
+
+    function setAdvanceKind(kind) {
+      advanceKind = kind;
+      document.getElementById('btnTypeAdvance').classList.toggle('active', kind === 'advance');
+      document.getElementById('btnTypePayout').classList.toggle('active', kind === 'payout');
+    }
+
+    function addAdvanceRecord() {
+      const amount = parseFloat(document.getElementById('advAmountInput').value);
+      const date = document.getElementById('advDateInput').value || toDateStr(new Date());
+      const note = document.getElementById('advNoteInput').value.trim();
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً');
+        return;
+      }
+      state.advances.unshift({
+        id: Date.now(),
+        kind: advanceKind,
+        amount,
+        date,
+        note: note || (advanceKind === 'advance' ? 'سلفة' : 'قبضة')
+      });
+      document.getElementById('advAmountInput').value = '';
+      document.getElementById('advNoteInput').value = '';
+      saveState();
+      showToast('تمت إضافة المبلغ');
+    }
+
+    function deleteAdvance(id) {
+      state.advances = state.advances.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function setReportPeriod(p) {
+      reportPeriod = p;
+      reportOffset = 0;
+      document.getElementById('repWeekly').classList.toggle('active', p === 'weekly');
+      document.getElementById('repMonthly').classList.toggle('active', p === 'monthly');
+      document.getElementById('repYearly').classList.toggle('active', p === 'yearly');
+      renderReports();
+    }
+
+    function changeReportOffset(d) {
+      reportOffset += d;
+      renderReports();
+    }
+
+    function setCurrency(cur) {
+      state.currency = cur;
+      saveState();
+    }
+
+    function setCustomCurrency(val) {
+      state.customCurrency = val.trim() || '¤';
+      saveState();
+    }
+
+    function selectJobPreset(jobName) {
+      state.job = jobName;
+      document.getElementById('customJobInput').value = jobName;
+      saveState();
+    }
+
+    function setCustomJob(val) {
+      if (val.trim()) {
+        state.job = val.trim();
+        saveState();
+      }
+    }
+
+    function setPaySystem(sys) {
+      state.paySystem = sys;
+      saveState();
+    }
+
+    function setDailyRate(val) {
+      const n = parseFloat(val);
+      if (n > 0) {
+        state.dailyRate = n;
+        saveState();
+      }
+    }
+
+    function saveTeacherProfile() {
+      state.teacher = {
+        name: document.getElementById('teacherNameInput').value.trim(),
+        phone: document.getElementById('teacherPhoneInput').value.trim(),
+        terms: document.getElementById('teacherTermsInput').value.trim()
+      };
+      saveState();
+      showToast('تم حفظ بيانات المعلم');
+    }
+
+    function pickRating(v) {
+      currentRatingStars = v;
+      document.querySelectorAll('#starsContainer .star-btn').forEach(btn => {
+        btn.classList.toggle('on', Number(btn.dataset.v) <= v);
+      });
+    }
+
+    function submitRating() {
+      const note = document.getElementById('ratingNoteInput').value.trim();
+      state.ratings.unshift({
+        id: Date.now(),
+        stars: currentRatingStars,
+        note: note || 'تقييم بدون ملاحظة',
+        date: toDateStr(new Date())
+      });
+      document.getElementById('ratingNoteInput').value = '';
+      saveState();
+      showToast('شكراً لتقييمك');
+    }
+
+    function submitSupportTicket() {
+      const category = document.getElementById('supportCategory').value;
+      const message = document.getElementById('supportMessage').value.trim();
+      if (!message) {
+        showToast('اكتب تفاصيل الرسالة أولاً');
+        return;
+      }
+      state.support.unshift({
+        id: Date.now(),
+        category,
+        message,
+        date: toDateStr(new Date()),
+        status: 'جديد'
+      });
+      document.getElementById('supportMessage').value = '';
+      saveState();
+      showToast('تم إرسال رسالتك للدعم الفني');
+    }
+
+    function unlockOwnerPanel() {
+      const pin = document.getElementById('ownerPinInput').value.trim();
+      if (pin === state.ownerPin) {
+        state.ownerUnlocked = true;
+        document.getElementById('ownerPinInput').value = '';
+        saveState();
+        showToast('تم فتح لوحة المالك السرية');
+      } else {
+        showToast('رمز PIN غير صحيح');
+      }
+    }
+
+    function lockOwnerPanel() {
+      state.ownerUnlocked = false;
+      saveState();
+      showToast('تم قفل لوحة المالك');
+    }
+
+    function updateOwnerPin() {
+      const p = document.getElementById('newOwnerPinInput').value.trim();
+      if (p.length < 4) {
+        showToast('اختر رمزاً من 4 خانات فأكثر');
+        return;
+      }
+      state.ownerPin = p;
+      document.getElementById('newOwnerPinInput').value = '';
+      saveState();
+      showToast('تم تحديث رمز PIN للمالك');
+    }
+
+    function toggleTicketStatus(id) {
+      const t = state.support.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === 'جديد' ? 'تم الحل' : 'جديد';
+      saveState();
+    }
+
+    function exportAllData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hisabi-backup-${toDateStr(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية');
+    }
+
+    function resetAllAppData() {
+      const keepPin = state.ownerPin;
+      state = { ...structuredClone(defaultState), ownerPin: keepPin, ownerUnlocked: true };
+      saveState();
+      showToast('تمت إعادة ضبط البيانات');
+    }
+
+    function renderHome() {
+      document.getElementById('welcomeBanner').classList.toggle('hidden', Boolean(state.started));
+      const curLabel = state.currency === 'OTHER' ? (state.customCurrency || 'أخرى') : (state.currency === 'ILS' ? 'شيكل' : state.currency === 'USD' ? 'دولار' : 'دينار');
+      document.getElementById('topMeta').textContent = `${state.job} · ${state.paySystem} · ${curLabel}`;
+      document.getElementById('homeJobHeadline').textContent = `${state.job} · ${state.paySystem}`;
+
+      const now = new Date();
+      const todayStr = toDateStr(now);
+      const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+      const monthEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-31`;
+      const mTotals = calcRangeTotals(monthStart, monthEnd);
+
+      const weekStartDate = new Date(now);
+      weekStartDate.setDate(now.getDate() - now.getDay());
+      const weekEndDate = new Date(weekStartDate);
+      weekEndDate.setDate(weekStartDate.getDate() + 6);
+      const wTotals = calcRangeTotals(toDateStr(weekStartDate), toDateStr(weekEndDate));
+
+      const allTotals = calcRangeTotals('1900-01-01', '2999-12-31');
+
+      document.getElementById('homeMonthLabel').textContent = `المتبقي لك عن ${now.toLocaleDateString('ar', { month: 'long', year: 'numeric' })}`;
+      document.getElementById('homeMonthRem').textContent = fmtMoney(mTotals.rem);
+      document.getElementById('homeMonthTaken').textContent = fmtMoney(mTotals.taken);
+      document.getElementById('homeMonthEarned').textContent = fmtMoney(mTotals.earned);
+      document.getElementById('homeWeekRem').textContent = fmtMoney(wTotals.rem);
+      document.getElementById('homeTotalRem').textContent = fmtMoney(allTotals.rem);
+
+      document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+      const todayRec = state.attendance[todayStr];
+      const mapSt = { full: 'يوم كامل', half: 'نصف يوم', off: 'عطلة / إجازة', absent: 'غياب' };
+      document.getElementById('btnTodayFull').classList.toggle('active', todayRec?.status === 'full');
+      document.getElementById('btnTodayHalf').classList.toggle('active', todayRec?.status === 'half');
+      document.getElementById('btnTodayOff').classList.toggle('active', todayRec?.status === 'off');
+      document.getElementById('btnTodayAbsent').classList.toggle('active', todayRec?.status === 'absent');
+      document.getElementById('todayStatusNote').textContent = todayRec ? `مسجّل اليوم: ${mapSt[todayRec.status] || ''}` : 'لسا ما سجّلت دوام اليوم.';
+
+      const nextThu = new Date(now);
+      const daysUntilThu = (4 - now.getDay() + 7) % 7;
+      nextThu.setDate(now.getDate() + daysUntilThu);
+      document.getElementById('nextPayLabel').textContent = nextThu.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+
+      const advBox = document.getElementById('homeRecentAdvances');
+      if (!state.advances.length) {
+        advBox.textContent = 'ما في سلف أو قبضات مسجّلة.';
+      } else {
+        advBox.innerHTML = state.advances.slice(0, 3).map(a => `
+          <div class="item-row">
+            <div>
+              <strong>${a.note}</strong> <span class="badge-chip ${a.kind === 'advance' ? 'chip-warn' : 'chip-ok'}">${a.kind === 'advance' ? 'سلفة' : 'قبضة'}</span>
+              <div class="muted">${a.date}</div>
+            </div>
+            <strong>${fmtMoney(a.amount)}</strong>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAttendance() {
+      const y = calCursor.getFullYear();
+      const m = calCursor.getMonth();
+      document.getElementById('calMonthTitle').textContent = new Date(y, m, 1).toLocaleDateString('ar', { month: 'long', year: 'numeric' });
+      document.getElementById('selectedDateText').textContent = selectedDateStr;
+
+      const grid = document.getElementById('calendarGrid');
+      const heads = ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'];
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayStr = toDateStr(new Date());
+
+      let html = heads.map(h => `<div class="cal-head">${h}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const rec = state.attendance[dStr];
+        const cls = ['cal-day'];
+        if (rec?.status) cls.push(rec.status);
+        if (dStr === todayStr) cls.push('today');
+        if (dStr === selectedDateStr) cls.push('active');
+        html += `<button type="button" class="${cls.join(' ')}" onclick="selectCalendarDay('${dStr}')">${d}</button>`;
+      }
+      grid.innerHTML = html;
+
+      const mStart = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+      const mEnd = `${y}-${String(m + 1).padStart(2, '0')}-31`;
+      const mTot = calcRangeTotals(mStart, mEnd);
+      document.getElementById('attEarned').textContent = fmtMoney(mTot.earned);
+      document.getElementById('attTaken').textContent = fmtMoney(mTot.taken);
+      document.getElementById('attRem').textContent = fmtMoney(mTot.rem);
+
+      const entries = Object.entries(state.attendance)
+        .filter(([k]) => k >= mStart && k <= mEnd)
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      const listEl = document.getElementById('monthDaysList');
+      if (!entries.length) {
+        listEl.textContent = 'لا توجد أيام مسجّلة في هذا الشهر بعد.';
+      } else {
+        const labels = { full: 'يوم كامل', half: 'نصف يوم', off: 'عطلة / إجازة', absent: 'غياب' };
+        listEl.innerHTML = entries.map(([dStr, rec]) => `
+          <div class="item-row">
+            <div>
+              <strong>${dStr}</strong> · <span class="badge-chip chip-ok">${labels[rec.status] || rec.status}</span>
+              <div class="muted">ساعات: ${rec.hours || 0} | إضافي: ${rec.overtime || 0}</div>
+            </div>
+            <strong>${fmtMoney(dayEarnedAmount(rec))}</strong>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAdvances() {
+      const all = calcRangeTotals('1900-01-01', '2999-12-31');
+      document.getElementById('advTotalTaken').textContent = fmtMoney(all.taken);
+      document.getElementById('advTotalRem').textContent = fmtMoney(all.rem);
+
+      const list = document.getElementById('advancesList');
+      if (!state.advances.length) {
+        list.textContent = 'ما في مبالغ مسجّلة.';
+      } else {
+        list.innerHTML = state.advances.map(item => `
+          <div class="item-row">
+            <div>
+              <strong>${item.note}</strong>
+              <span class="badge-chip ${item.kind === 'advance' ? 'chip-warn' : 'chip-ok'}">${item.kind === 'advance' ? 'سلفة' : 'قبضة'}</span>
+              <div class="muted">${item.date}</div>
+            </div>
+            <div style="text-align:end;">
+              <strong>${fmtMoney(item.amount)}</strong><br/>
+              <button type="button" class="btn-danger-soft" style="margin-top:6px;" onclick="deleteAdvance(${item.id})">حذف</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderReports() {
+      const now = new Date();
+      let startStr = '', endStr = '', label = '';
+      if (reportPeriod === 'weekly') {
+        const s = new Date(now);
+        s.setDate(now.getDate() - now.getDay() + reportOffset * 7);
+        const e = new Date(s);
+        e.setDate(s.getDate() + 6);
+        startStr = toDateStr(s);
+        endStr = toDateStr(e);
+        label = `${startStr} إلى ${endStr}`;
+      } else if (reportPeriod === 'yearly') {
+        const yr = now.getFullYear() + reportOffset;
+        startStr = `${yr}-01-01`;
+        endStr = `${yr}-12-31`;
+        label = `سنة ${yr}`;
+      } else {
+        const d = new Date(now.getFullYear(), now.getMonth() + reportOffset, 1);
+        const yr = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        startStr = `${yr}-${mo}-01`;
+        endStr = `${yr}-${mo}-31`;
+        label = d.toLocaleDateString('ar', { month: 'long', year: 'numeric' });
+      }
+      document.getElementById('reportPeriodLabel').textContent = label;
+      const tot = calcRangeTotals(startStr, endStr);
+      document.getElementById('repEarned').textContent = fmtMoney(tot.earned);
+      document.getElementById('repTaken').textContent = fmtMoney(tot.taken);
+      document.getElementById('repRem').textContent = fmtMoney(tot.rem);
+    }
+
+    function renderWorkSettings() {
+      document.querySelectorAll('#view-work [data-cur]').forEach(b => {
+        b.classList.toggle('active', b.dataset.cur === state.currency);
+      });
+      document.getElementById('customCurBox').classList.toggle('hidden', state.currency !== 'OTHER');
+      document.getElementById('customCurInput').value = state.customCurrency || '';
+      document.getElementById('customJobInput').value = state.job || '';
+      document.querySelectorAll('#view-work [data-pay]').forEach(b => {
+        b.classList.toggle('active', b.dataset.pay === state.paySystem);
+      });
+      document.getElementById('dailyRateInput').value = state.dailyRate || 150;
+    }
+
+    function renderTeacherAndCommunity() {
+      document.getElementById('teacherNameInput').value = state.teacher.name || '';
+      document.getElementById('teacherPhoneInput').value = state.teacher.phone || '';
+      document.getElementById('teacherTermsInput').value = state.teacher.terms || '';
+
+      const tBox = document.getElementById('teacherSummaryContent');
+      if (!state.teacher.name && !state.teacher.phone && !state.teacher.terms) {
+        tBox.textContent = 'لم يتم حفظ بيانات معلم بعد.';
+      } else {
+        tBox.innerHTML = `
+          <div><strong>الاسم:</strong> ${state.teacher.name || '—'}</div>
+          <div><strong>التواصل:</strong> ${state.teacher.phone || '—'}</div>
+          <div style="margin-top:6px;"><strong>الملاحظات:</strong> ${state.teacher.terms || '—'}</div>
         `;
-        txBody.appendChild(tr);
-      });
+      }
 
-      const wBody = document.getElementById('workersBody');
-      wBody.innerHTML = '';
-      state.workers.forEach((w, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${w.name}</td>
-          <td>${fmt(w.rate)}</td>
-          <td>${w.days}</td>
-          <td>${fmt(w.rate * w.days)}</td>
-          <td><button type="button" class="danger" onclick="delWorker(${idx})">×</button></td>
-        `;
-        wBody.appendChild(tr);
-      });
+      const rBox = document.getElementById('ratingsList');
+      if (!state.ratings.length) {
+        rBox.textContent = 'لا توجد تقييمات مسجّلة بعد.';
+      } else {
+        rBox.innerHTML = state.ratings.map(r => `
+          <div class="item-row">
+            <div>
+              <strong style="color:#d97706;">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</strong>
+              <div>${r.note}</div>
+            </div>
+            <span class="muted">${r.date}</span>
+          </div>
+        `).join('');
+      }
+
+      const sBox = document.getElementById('supportList');
+      if (!state.support.length) {
+        sBox.textContent = 'لا توجد رسائل مرسلة بعد.';
+      } else {
+        sBox.innerHTML = state.support.map(s => `
+          <div class="item-row">
+            <div>
+              <strong>${s.category}</strong> <span class="badge-chip chip-info">${s.status}</span>
+              <div style="margin-top:4px;">${s.message}</div>
+            </div>
+            <span class="muted">${s.date}</span>
+          </div>
+        `).join('');
+      }
     }
 
-    window.delTx = (idx) => { state.transactions.splice(idx, 1); save(); };
-    window.delWorker = (idx) => { state.workers.splice(idx, 1); save(); };
+    function renderOwnerPanel() {
+      document.getElementById('ownerLockBox').classList.toggle('hidden', Boolean(state.ownerUnlocked));
+      document.getElementById('ownerDashboard').classList.toggle('hidden', !state.ownerUnlocked);
+      if (!state.ownerUnlocked) return;
 
-    document.getElementById('txForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const type = document.getElementById('txType').value;
-      const amount = parseFloat(document.getElementById('txAmount').value);
-      const note = document.getElementById('txNote').value.trim();
-      if (!amount || !note) return;
-      state.transactions.unshift({ type, amount, note });
-      e.target.reset();
-      save();
-    });
+      document.getElementById('ownerAttCount').textContent = String(Object.keys(state.attendance).length);
+      document.getElementById('ownerRatingsCount').textContent = String(state.ratings.length);
+      document.getElementById('ownerSupportCount').textContent = String(state.support.length);
 
-    document.getElementById('workerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('wName').value.trim();
-      const rate = parseFloat(document.getElementById('wRate').value);
-      const days = parseFloat(document.getElementById('wDays').value);
-      if (!name || !rate || !days) return;
-      state.workers.unshift({ name, rate, days });
-      e.target.reset();
-      document.getElementById('wDays').value = '1';
-      save();
-    });
+      const osBox = document.getElementById('ownerSupportTickets');
+      if (!state.support.length) {
+        osBox.textContent = 'لا توجد رسائل دعم حالياً.';
+      } else {
+        osBox.innerHTML = state.support.map(s => `
+          <div class="item-row">
+            <div>
+              <strong>${s.category}</strong> · <span class="muted">${s.date}</span>
+              <div style="margin-top:4px;">${s.message}</div>
+            </div>
+            <button type="button" class="pill-btn" onclick="toggleTicketStatus(${s.id})">${s.status}</button>
+          </div>
+        `).join('');
+      }
 
-    document.getElementById('currencySelect').addEventListener('change', (e) => {
-      state.currency = e.target.value;
-      save();
-    });
+      const orBox = document.getElementById('ownerRatingsReview');
+      if (!state.ratings.length) {
+        orBox.textContent = 'لا توجد تقييمات حالياً.';
+      } else {
+        orBox.innerHTML = state.ratings.map(r => `
+          <div class="item-row">
+            <div>
+              <strong style="color:#d97706;">${'★'.repeat(r.stars)}</strong> · <span class="muted">${r.date}</span>
+              <div style="margin-top:4px;">${r.note}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
 
-    document.getElementById('toggleLangBtn').addEventListener('click', () => {
-      state.lang = state.lang === 'ar' ? 'en' : 'ar';
-      save();
-    });
+    function renderAll() {
+      renderHome();
+      renderAttendance();
+      renderAdvances();
+      renderReports();
+      renderWorkSettings();
+      renderTeacherAndCommunity();
+      renderOwnerPanel();
+    }
 
-    document.querySelectorAll('.nav button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
-        document.getElementById(btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-
-    render();
+    document.getElementById('advDateInput').value = toDateStr(new Date());
+    renderAll();
   </script>
 </body>
 </html>
