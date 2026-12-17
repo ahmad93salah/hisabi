@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابي — إدارة المصاريف والأجور والحسابات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f766e'/%3E%3Crect x='24' y='34' width='80' height='60' rx='14' fill='%23ffffff' fill-opacity='0.14' stroke='%23ffffff' stroke-width='6'/%3E%3Ccircle cx='82' cy='64' r='9' fill='%23f59e0b'/%3E%3Cpath d='M36 52h28M36 74h22' stroke='%23ffffff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131c2e;
+      --card-2: #19253d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-2: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --border: rgba(255,255,255,0.1);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15,23,42,0.12);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    select, button, input, textarea {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 700; transition: 0.15s; }
+    button.primary { background: var(--accent); color: #042f2e; border: none; }
+    button.warn { background: var(--accent-2); color: #1c1917; border: none; }
+    button.danger { background: var(--danger); color: #fff; border: none; }
+    .container { max-width: 980px; margin: 18px auto; padding: 0 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 6px; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 4px;
+    }
+    .nav button {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 0.78rem; padding
