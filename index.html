@@ -2596,11 +2596,43 @@ if (twDateEl) {
 twDateEl.value = toDateStr(new Date());
 syncTwAttDayName();
 }
-
 trackVisitAndDevice();
 renderAll();
-</script>
- <script type="module">
+ <!-- زر عائم صغير لفتح نافذة الحساب والنسخ الاحتياطي -->
+<button id="cloudBtn" style="position:fixed;bottom:18px;left:18px;z-index:9998;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.2);cursor:pointer;">
+  ☁️ حسابي / نسخ احتياطي
+</button>
+
+<!-- نافذة الحساب -->
+<div id="cloudModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;color:#111;width:100%;max-width:340px;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.25);direction:rtl;font-family:inherit;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;">☁️ النسخ الاحتياطي السحابي</strong>
+      <button id="cloudClose" style="background:none;border:none;font-size:20px;cursor:pointer;">×</button>
+    </div>
+
+    <!-- واجهة غير مسجّل الدخول -->
+    <div id="cloudAuthForm">
+      <input id="cloudEmail" type="email" placeholder="البريد الإلكتروني" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border:1px solid #ccc;border-radius:10px;">
+      <input id="cloudPass" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" style="width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;border:1px solid #ccc;border-radius:10px;">
+      <button id="cloudLoginBtn" style="width:100%;padding:10px;background:#0f766e;color:#fff;border:none;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px;">تسجيل الدخول</button>
+      <button id="cloudRegBtn" style="width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px;">إنشاء حساب جديد</button>
+      <button id="cloudResetBtn" style="width:100%;padding:6px;background:none;color:#555;border:none;cursor:pointer;font-size:13px;text-decoration:underline;">نسيت كلمة المرور؟</button>
+    </div>
+
+    <!-- واجهة مسجّل الدخول -->
+    <div id="cloudLoggedIn" style="display:none;">
+      <p id="cloudUserText" style="font-size:13px;color:#333;margin:0 0 12px;"></p>
+      <button id="cloudPushBtn" style="width:100%;padding:10px;background:#0f766e;color:#fff;border:none;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px;">💾 حفظ نسخة احتياطية الآن</button>
+      <button id="cloudPullBtn" style="width:100%;padding:10px;background:#f59e0b;color:#fff;border:none;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px;">🔄 استرجاع النسخة المحفوظة</button>
+      <button id="cloudLogoutBtn" style="width:100%;padding:8px;background:#ef4444;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:13px;">تسجيل خروج</button>
+    </div>
+
+    <p id="cloudMsg" style="font-size:12px;color:#0f766e;margin:10px 0 0;text-align:center;"></p>
+  </div>
+</div>
+
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import {
     getAuth,
@@ -2631,13 +2663,15 @@ renderAll();
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // اجمع مفاتيح localStorage الخاصة بتطبيق حسابي هنا (أو اتركها فارغة لالتقاط كل المفاتيح)
-  const HISABI_KEYS = []; // مثال: ["hisabi_transactions", "hisabi_settings"]
+  const $ = (id) => document.getElementById(id);
+  const showMsg = (txt, isErr = false) => {
+    $("cloudMsg").style.color = isErr ? "#dc2626" : "#0f766e";
+    $("cloudMsg").textContent = txt;
+  };
 
   function exportLocalStorage() {
     const data = {};
-    const keys = HISABI_KEYS.length ? HISABI_KEYS : Object.keys(localStorage);
-    for (const k of keys) {
+    for (const k of Object.keys(localStorage)) {
       if (k.startsWith("firebase:")) continue;
       data[k] = localStorage.getItem(k);
     }
@@ -2669,18 +2703,99 @@ renderAll();
       const user = auth.currentUser;
       if (!user) throw new Error("يجب تسجيل الدخول أولاً");
       const snap = await getDoc(doc(db, "users", user.uid, "hisabi", "data"));
-      if (snap.exists()) {
+      if (snap.exists() && snap.data().payload) {
         importLocalStorage(snap.data().payload);
-        location.reload();
+        if (typeof renderAll === "function") renderAll();
+        else location.reload();
+        return true;
       }
+      return false;
     }
   };
 
+  $("cloudBtn").onclick = () => { $("cloudModal").style.display = "flex"; showMsg(""); };
+  $("cloudClose").onclick = () => { $("cloudModal").style.display = "none"; };
+
+  $("cloudLoginBtn").onclick = async () => {
+    try {
+      showMsg("جاري تسجيل الدخول...");
+      await window.HisabiCloud.login($("cloudEmail").value.trim(), $("cloudPass").value);
+      showMsg("تم تسجيل الدخول بنجاح ✅");
+    } catch (e) {
+      showMsg("تأكد من البريد الإلكتروني أو كلمة المرور", true);
+    }
+  };
+
+  $("cloudRegBtn").onclick = async () => {
+    try {
+      showMsg("جاري إنشاء الحساب...");
+      await window.HisabiCloud.register($("cloudEmail").value.trim(), $("cloudPass").value);
+      showMsg("تم إنشاء الحساب وحفظ بياناتك ✅");
+    } catch (e) {
+      showMsg("خطأ: تأكد أن الإيميل صحيح وكلمة المرور 6 أحرف على الأقل", true);
+    }
+  };
+
+  $("cloudResetBtn").onclick = async () => {
+    const email = $("cloudEmail").value.trim();
+    if (!email) return showMsg("اكتب بريدك الإلكتروني أولاً", true);
+    try {
+      await window.HisabiCloud.resetPassword(email);
+      showMsg("تم إرسال رابط استعادة كلمة المرور لبريدك ✅");
+    } catch (e) {
+      showMsg("تأكد من كتابة البريد الإلكتروني بشكل صحيح", true);
+    }
+  };
+
+  $("cloudPushBtn").onclick = async () => {
+    try {
+      showMsg("جاري الحفظ...");
+      await window.HisabiCloud.pushNow();
+      showMsg("تم حفظ النسخة الاحتياطية بنجاح ✅");
+    } catch (e) {
+      showMsg("فشل الحفظ، تحقق من الإنترنت", true);
+    }
+  };
+
+  $("cloudPullBtn").onclick = async () => {
+    if (!confirm("هل تريد استرجاع النسخة المحفوظة واستبدال البيانات الحالية؟")) return;
+    try {
+      const ok = await window.HisabiCloud.pullNow();
+      showMsg(ok ? "تم الاسترجاع بنجاح ✅" : "لا توجد نسخة محفوظة لهذا الحساب", !ok);
+    } catch (e) {
+      showMsg("فشل الاسترجاع، تحقق من الإنترنت", true);
+    }
+  };
+
+  $("cloudLogoutBtn").onclick = () => window.HisabiCloud.logout();
+
+  let askedRestoreForUid = null;
+
   onAuthStateChanged(auth, async (user) => {
-    if (!user) return;
+    if (!user) {
+      $("cloudAuthForm").style.display = "block";
+      $("cloudLoggedIn").style.display = "none";
+      askedRestoreForUid = null;
+      return;
+    }
+
+    $("cloudAuthForm").style.display = "none";
+    $("cloudLoggedIn").style.display = "block";
+    $("cloudUserText").textContent = "الحساب الحالي: " + user.email;
+
+    if (askedRestoreForUid === user.uid) return;
+    askedRestoreForUid = user.uid;
+
     const snap = await getDoc(doc(db, "users", user.uid, "hisabi", "data"));
     if (snap.exists() && snap.data().payload) {
-      importLocalStorage(snap.data().payload);
+      const wantsRestore = confirm(
+        "تم العثور على نسخة احتياطية قديمة في حسابك.\nهل تريد استرجاع البيانات القديمة الآن؟"
+      );
+      if (wantsRestore) {
+        importLocalStorage(snap.data().payload);
+        if (typeof renderAll === "function") renderAll();
+        else location.reload();
+      }
     } else {
       await window.HisabiCloud.pushNow();
     }
