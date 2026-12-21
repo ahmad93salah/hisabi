@@ -974,56 +974,7 @@ text-align: center;
 </div>
 </section>
 
-<!-- 6. قسم التقييم -->
-<section id="view-rating" class="hidden">
-<div class="card">
-<div class="section-title" id="rateSecTitle"></div>
-<div class="muted" id="rateSecSub"></div>
 
-<label id="lblPickStars"></label>
-<div class="stars-row" id="starsContainer">
-<button type="button" class="star-btn on" data-v="1" onclick="pickRating(1)">★</button>
-<button type="button" class="star-btn on" data-v="2" onclick="pickRating(2)">★</button>
-<button type="button" class="star-btn on" data-v="3" onclick="pickRating(3)">★</button>
-<button type="button" class="star-btn on" data-v="4" onclick="pickRating(4)">★</button>
-<button type="button" class="star-btn on" data-v="5" onclick="pickRating(5)">★</button>
-</div>
-
-<label for="ratingNoteInput" id="lblRateNote"></label>
-<textarea id="ratingNoteInput"></textarea>
-
-<button type="button" class="btn-emerald" id="btnSendRate" style="margin-top:12px;" onclick="submitRating()"></button>
-</div>
-
-<div class="card">
-<div class="section-title" id="lblRateLog"></div>
-<div id="ratingsList" class="muted"></div>
-</div>
-</section>
-
-<!-- 7. الدعم الفني -->
-<section id="view-support" class="hidden">
-<div class="card">
-<div class="section-title" id="supSecTitle"></div>
-<div class="muted" id="supSecSub"></div>
-
-<label for="supportSenderName" id="lblSupSender"></label>
-<input type="text" id="supportSenderName" />
-
-<label for="supportCategory" id="lblSupCat"></label>
-<select id="supportCategory"></select>
-
-<label for="supportMessage" id="lblSupMsg"></label>
-<textarea id="supportMessage"></textarea>
-
-<button type="button" class="btn-emerald" id="btnSendSup" style="margin-top:12px;" onclick="submitSupportTicket()"></button>
-</div>
-
-<div class="card">
-<div class="section-title" id="lblSupChats"></div>
-<div id="supportList" class="muted"></div>
-</div>
-</section>
 
 <!-- لوحة المالك السرية (الضغط المطوّل على شعار التطبيق) -->
 <section id="view-owner" class="hidden">
