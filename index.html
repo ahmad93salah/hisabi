@@ -3910,4 +3910,179 @@ renderAll();
   window.addEventListener("hisabi:auth-changed", guardCurrentSession);
 })();
 </script>
-<script>if(localStorage.getItem("hisabi_auth_session")?.includes("ahmadsalah93y@gmail.com")){localStorage.setItem("hisabi_subscription",JSON.stringify({plan:"owner",status:"active",permanent:true}));}</script>
+<script>
+(function () {
+  const OWNER_EMAIL = "ahmadsalah93y@gmail.com";
+
+  function norm(v) {
+    return String(v || "").trim().toLowerCase();
+  }
+
+  function getSessionEmail() {
+    try {
+      const s = JSON.parse(localStorage.getItem("hisabi_auth_session") || "null");
+      if (s && s.email) return norm(s.email);
+    } catch (_) {}
+    try {
+      const u = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+      if (u && u.email) return norm(u.email);
+    } catch (_) {}
+    return "";
+  }
+
+  function getDb() {
+    try {
+      return window.firebase && typeof firebase.firestore === "function" ? firebase.firestore() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function setPresence(isOnline) {
+    const db = getDb();
+    const email = getSessionEmail();
+    if (!db || !email) return;
+
+    const docId = encodeURIComponent(email);
+    const payload = {
+      email,
+      isOnline: Boolean(isOnline),
+      lastSeenMs: Date.now(),
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    try {
+      await db.collection("subscriptions").doc(docId).set(payload, { merge: true });
+    } catch (_) {}
+  }
+
+  function formatPresenceBadge(doc) {
+    const lastMs = Number(doc && doc.lastSeenMs ? doc.lastSeenMs : 0);
+    const fresh = lastMs && (Date.now() - lastMs) < 120000;
+    const online = Boolean(doc && doc.isOnline && fresh);
+    return online
+      ? `<span style="display:inline-block;margin-right:6px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">فاتح</span>`
+      : `<span style="display:inline-block;margin-right:6px;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11px;font-weight:700;">مسكر</span>`;
+  }
+
+  function renderPresenceInOwnerTable(mapByEmail) {
+    const tbody = document.getElementById("ownerRowsBody");
+    if (!tbody) return;
+
+    tbody.querySelectorAll("tr").forEach((tr) => {
+      const text = norm(tr.textContent || "");
+      let matchedEmail = "";
+      mapByEmail.forEach((_, em) => {
+        if (!matchedEmail && text.includes(em)) matchedEmail = em;
+      });
+      if (!matchedEmail) return;
+
+      const cell = tr.querySelector("td");
+      if (!cell) return;
+      const oldBadge = cell.querySelector("[data-presence-badge='1']");
+      if (oldBadge) oldBadge.remove();
+
+      const wrap = document.createElement("span");
+      wrap.setAttribute("data-presence-badge", "1");
+      wrap.innerHTML = formatPresenceBadge(mapByEmail.get(matchedEmail));
+      cell.appendChild(wrap);
+    });
+  }
+
+  function startOwnerPresenceListener() {
+    const db = getDb();
+    if (!db || getSessionEmail() !== OWNER_EMAIL) return;
+
+    db.collection("subscriptions").onSnapshot((snap) => {
+      const mapByEmail = new Map();
+      snap.forEach((d) => {
+        const data = d.data() || {};
+        const em = norm(data.email);
+        if (em) mapByEmail.set(em, data);
+      });
+      renderPresenceInOwnerTable(mapByEmail);
+      setInterval(() => renderPresenceInOwnerTable(mapByEmail), 30000);
+    }, () => {});
+  }
+
+  setPresence(true);
+  setInterval(() => {
+    if (document.visibilityState === "visible") setPresence(true);
+  }, 45000);
+
+  document.addEventListener("visibilitychange", () => {
+    setPresence(document.visibilityState === "visible");
+  });
+
+  window.addEventListener("beforeunload", () => {
+    setPresence(false);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest("#hisabiLogoutBtn")) {
+      setPresence(false);
+    }
+  }, true);
+
+  window.addEventListener("hisabi:auth-changed", () => {
+    setPresence(true);
+    startOwnerPresenceListener();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startOwnerPresenceListener);
+  } else {
+    startOwnerPresenceListener();
+  }
+})();
+</script>
+<script>
+(function () {
+  const OWNER_EMAIL = "ahmadsalah93y@gmail.com";
+
+  function keepOwnerActive() {
+    try {
+      const s = JSON.parse(localStorage.getItem("hisabi_auth_session") || "null");
+      if (s && String(s.email || "").toLowerCase() === OWNER_EMAIL) {
+        localStorage.setItem("hisabi_subscription", JSON.stringify({
+          plan: "owner",
+          status: "active",
+          permanent: true
+        }));
+      }
+    } catch (_) {}
+  }
+
+  function updateOwnerRow() {
+    const tbody = document.getElementById("ownerRowsBody");
+    if (!tbody) return;
+
+    tbody.querySelectorAll("tr").forEach((tr) => {
+      if (!(tr.textContent || "").toLowerCase().includes(OWNER_EMAIL)) return;
+      const cells = tr.querySelectorAll("td");
+      if (cells[1]) cells[1].textContent = "مالك";
+      if (cells[2]) cells[2].textContent = "—";
+      if (cells[3]) cells[3].textContent = "دائم";
+      if (cells[4]) {
+        cells[4].innerHTML = `<span style="color:#16a34a;font-weight:800;">فعّال دائم</span>`;
+      }
+    });
+  }
+
+  function run() {
+    keepOwnerActive();
+    updateOwnerRow();
+  }
+
+  const modal = document.getElementById("hisabiOwnerModal");
+  if (modal) {
+    new MutationObserver(run).observe(modal, { childList: true, subtree: true, attributes: true });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", run);
+  } else {
+    run();
+  }
+  window.addEventListener("hisabi:auth-changed", run);
+})();
+</script>
