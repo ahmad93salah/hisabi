@@ -3971,13 +3971,33 @@ renderAll();
     } catch (_) {}
   }
 
-  function formatPresenceBadge(doc) {
+  function isUserOnline(doc) {
     const lastMs = Number(doc && doc.lastSeenMs ? doc.lastSeenMs : 0);
     const fresh = lastMs && (Date.now() - lastMs) < 120000;
-    const online = Boolean(doc && doc.isOnline && fresh);
-    return online
-      ? `<span style="display:inline-block;margin-right:6px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:800;">فاتح</span>`
-      : `<span style="display:inline-block;margin-right:6px;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11px;font-weight:700;">مسكر</span>`;
+    return Boolean(doc && doc.isOnline && fresh);
+  }
+
+  function isRegisteredRow(trText, matchedEmail, doc) {
+    if (trText.includes("غير مسجل")) return false;
+    if (trText.includes("مسجل")) return true;
+    if (doc && (doc.registered === true || doc.uid || doc.authUid)) return true;
+    return Boolean(matchedEmail && matchedEmail.includes("@"));
+  }
+
+  function buildMemberHeaderHtml(isRegistered, online) {
+    const regText = isRegistered ? "مسجل" : "غير مسجل";
+    const regStyle = isRegistered
+      ? "color:#15803d;font-weight:800;"
+      : "color:#64748b;font-weight:700;";
+
+    const iconHtml = online
+      ? `<span title="فاتح" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:#dcfce7;color:#16a34a;font-size:12px;font-weight:900;margin-right:6px;">✓</span>`
+      : `<span title="مسكر" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:#fee2e2;color:#dc2626;font-size:12px;font-weight:900;margin-right:6px;">✕</span>`;
+
+    return `<div data-hisabi-member-status="1" style="display:flex;align-items:center;justify-content:flex-start;gap:4px;margin-bottom:4px;font-size:12px;">
+      <span style="${regStyle}">${regText}</span>
+      ${iconHtml}
+    </div>`;
   }
 
   function renderOwnerTableEnhancements() {
@@ -3987,7 +4007,26 @@ renderAll();
     tbody.querySelectorAll("tr").forEach((tr) => {
       const text = norm(tr.textContent || "");
       const cells = tr.querySelectorAll("td");
+      if (!cells.length) return;
 
+      let matchedEmail = "";
+      presenceMap.forEach((_, em) => {
+        if (!matchedEmail && text.includes(em)) matchedEmail = em;
+      });
+      if (!matchedEmail && text.includes(OWNER_EMAIL)) {
+        matchedEmail = OWNER_EMAIL;
+      }
+
+      const doc = matchedEmail ? presenceMap.get(matchedEmail) : null;
+      const online = isUserOnline(doc);
+      const registered = isRegisteredRow(text, matchedEmail, doc);
+
+      // 1) فوق المشترك: مسجل / غير مسجل + صح أخضر (فاتح) أو إكس أحمر (مسكر)
+      const oldStatus = cells[0].querySelector("[data-hisabi-member-status='1']");
+      if (oldStatus) oldStatus.remove();
+      cells[0].insertAdjacentHTML("afterbegin", buildMemberHeaderHtml(registered, online));
+
+      // 2) صف المالك: يكتب قباله "مالك" ويبقى دائم بدون إيقاف
       if (text.includes(OWNER_EMAIL)) {
         if (cells[1]) cells[1].textContent = "مالك";
         if (cells[2]) cells[2].textContent = "—";
@@ -3995,20 +4034,6 @@ renderAll();
         if (cells[4]) {
           cells[4].innerHTML = `<span style="color:#16a34a;font-weight:800;">فعّال دائم</span>`;
         }
-      }
-
-      let matchedEmail = "";
-      presenceMap.forEach((_, em) => {
-        if (!matchedEmail && text.includes(em)) matchedEmail = em;
-      });
-      if (matchedEmail && cells[0]) {
-        const oldBadge = cells[0].querySelector("[data-presence-badge='1']");
-        if (oldBadge) oldBadge.remove();
-
-        const wrap = document.createElement("span");
-        wrap.setAttribute("data-presence-badge", "1");
-        wrap.innerHTML = formatPresenceBadge(presenceMap.get(matchedEmail));
-        cells[0].appendChild(wrap);
       }
     });
   }
@@ -4031,7 +4056,7 @@ renderAll();
     }
 
     if (!uiTimer) {
-      uiTimer = setInterval(renderOwnerTableEnhancements, 5000);
+      uiTimer = setInterval(renderOwnerTableEnhancements, 4000);
     }
   }
 
