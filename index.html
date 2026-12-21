@@ -3772,3 +3772,141 @@ renderAll();
   }, true);
 })();
 </script>
+<script>
+(function () {
+  const OWNER_EMAIL = "ahmadsalah93y@gmail.com";
+  const SUPPORT_PHONE = "970594616058";
+
+  function normEmail(v) {
+    return String(v || "").trim().toLowerCase();
+  }
+
+  function safeParse(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getDb() {
+    if (window.firebase && typeof firebase.firestore === "function") {
+      try { return firebase.firestore(); } catch (_) {}
+    }
+    return null;
+  }
+
+  function isDocActive(data) {
+    if (!data) return false;
+    if (data.status === "suspended" || data.status === "blocked" || data.active === false) {
+      return false;
+    }
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const addDays = (start, days) => {
+      if (!start) return null;
+      const d = new Date(start + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return null;
+      d.setDate(d.getDate() + Number(days || 0));
+      return d.toISOString().slice(0, 10);
+    };
+
+    if (data.plan === "paid") {
+      const end = data.paidEnd || addDays(data.paidStart || data.startDate, data.paidDays || 30);
+      return end ? todayStr <= end : true;
+    }
+
+    const trialEnd = data.trialEnd || addDays(data.trialStart || data.startDate, data.trialDays || 7);
+    return trialEnd ? todayStr <= trialEnd : false;
+  }
+
+  async function isEmailAuthorized(email, uid) {
+    const clean = normEmail(email);
+    if (!clean) return false;
+    if (clean === normEmail(OWNER_EMAIL)) return true;
+
+    const db = getDb();
+    if (!db) return false; // رفض افتراضي إذا لا يوجد اتصال بقاعدة البيانات
+
+    try {
+      if (uid) {
+        const byUid = await db.collection("subscriptions").doc(uid).get();
+        if (byUid.exists && isDocActive(byUid.data())) return true;
+      }
+      const snap = await db.collection("subscriptions").where("email", "==", clean).limit(1).get();
+      if (!snap.empty) {
+        return isDocActive(snap.docs[0].data());
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearSessionOnly() {
+    ["hisabi_auth_session", "hisabi_user", "user", "currentUser"].forEach((k) => {
+      try { localStorage.removeItem(k); } catch (_) {}
+    });
+    try { sessionStorage.clear(); } catch (_) {}
+    try {
+      if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+        firebase.auth().signOut().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function showUnauthorizedModal(email) {
+    if (document.getElementById("hisabiUnauthModal")) return;
+    const msg = encodeURIComponent(
+      `مرحباً، حسابي (${email || "غير محدد"}) غير مفعّل في تطبيق حسابي وأرغب بتفعيله.`
+    );
+    const el = document.createElement("div");
+    el.id = "hisabiUnauthModal";
+    el.style.cssText =
+      "position:fixed;inset:0;z-index:2000000;background:rgba(15,23,42,.94);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;text-align:right;";
+    el.innerHTML = `
+      <div style="width:100%;max-width:430px;background:#fff;color:#0f172a;border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.4);">
+        <div style="display:inline-block;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:10px;">حساب غير مفعّل</div>
+        <h3 style="margin:0 0 8px;font-size:20px;font-weight:800;">غير مسموح بالدخول</h3>
+        <p style="margin:0 0 16px;font-size:14px;color:#475569;line-height:1.8;">
+          هذا الحساب غير مفعّل من الإدارة أو انتهت صلاحيته. تواصل عبر الواتساب لتفعيل حسابك أولاً.
+        </p>
+        <a href="https://wa.me/${SUPPORT_PHONE}?text=${msg}" target="_blank" rel="noopener noreferrer"
+           style="display:block;text-align:center;text-decoration:none;background:#16a34a;color:#fff;font-weight:800;padding:12px;border-radius:12px;margin-bottom:10px;">
+          تواصل عبر الواتساب للتفعيل
+        </a>
+        <button type="button" id="unauthBackBtn" style="width:100%;padding:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;font-weight:700;cursor:pointer;">
+          العودة لتسجيل الدخول
+        </button>
+      </div>
+    `;
+    document.body.appendChild(el);
+    document.getElementById("unauthBackBtn").addEventListener("click", () => {
+      el.remove();
+      location.reload();
+    });
+  }
+
+  async function guardCurrentSession() {
+    const session = safeParse("hisabi_auth_session");
+    const fbUser = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+    const email = (session && session.email) || (fbUser && fbUser.email) || "";
+    const uid = (session && session.uid) || (fbUser && fbUser.uid) || "";
+
+    if (!email) return;
+    const ok = await isEmailAuthorized(email, uid);
+    if (!ok) {
+      clearSessionOnly();
+      showUnauthorizedModal(email);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", guardCurrentSession);
+  } else {
+    guardCurrentSession();
+  }
+  window.addEventListener("hisabi:auth-changed", guardCurrentSession);
+})();
+</script>
