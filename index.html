@@ -3285,3 +3285,156 @@ renderAll();
   }
 })();
 </script>
+<script>
+(function () {
+  const SUPPORT_PHONE = "970594616058";
+  const TRIAL_DAYS = 7;
+
+  function safeParse(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function addDays(dateStr, days) {
+    const d = new Date(dateStr + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function fmtDate(d) {
+    return d.toISOString().slice(0, 10);
+  }
+
+  function daysLeftFromToday(endDate) {
+    const today = new Date(fmtDate(new Date()) + "T00:00:00");
+    const target = new Date(fmtDate(endDate) + "T00:00:00");
+    return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function checkSubscriptionState() {
+    const sub = safeParse("hisabi_subscription") || safeParse("subscription");
+    if (!sub || !sub.startDate) {
+      return { locked: false, reason: "" };
+    }
+
+    if (sub.status === "suspended" || sub.status === "blocked") {
+      return { locked: true, reason: "تم إيقاف هذا الحساب مؤقتاً من الإدارة." };
+    }
+
+    const isPaid = sub.plan === "paid";
+    const endDate = isPaid
+      ? addDays(sub.startDate, sub.paidDays || 30)
+      : addDays(sub.startDate, sub.trialDays || TRIAL_DAYS);
+
+    const left = daysLeftFromToday(endDate);
+    if (left <= 0) {
+      return {
+        locked: true,
+        reason: isPaid ? "انتهت مدة الاشتراك المدفوع." : "انتهت الفترة التجريبية المجانية."
+      };
+    }
+
+    return { locked: false, reason: "" };
+  }
+
+  function showLockScreen(reason) {
+    if (document.getElementById("hisabiLockScreen")) return;
+
+    const authScreen = document.getElementById("hisabiAuthScreen");
+    if (authScreen && authScreen.parentNode) return;
+
+    const profile =
+      safeParse("hisabi_user") ||
+      safeParse("user") ||
+      safeParse("currentUser") ||
+      {};
+    const owner = profile.ownerName || profile.name || "مستخدم";
+    const shop = profile.businessName || profile.shopName || "حسابي";
+
+    const msg = encodeURIComponent(
+      `مرحباً، تم انتهاء الاشتراك في تطبيق حسابي وأرغب بتفعيله. الحساب: ${shop} (${owner})`
+    );
+
+    const lockEl = document.createElement("div");
+    lockEl.id = "hisabiLockScreen";
+    lockEl.style.cssText =
+      "position:fixed;inset:0;z-index:999999;background:rgba(15,23,42,.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;text-align:right;";
+
+    lockEl.innerHTML = `
+      <div style="width:100%;max-width:440px;background:#fff;color:#0f172a;border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid #e2e8f0;">
+        <div style="display:inline-block;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;margin-bottom:12px;">
+          اشتراك منتهٍ
+        </div>
+        <h2 style="margin:0 0 8px;font-size:21px;font-weight:800;line-height:1.5;">
+          عذراً، تم انتهاء الاشتراك
+        </h2>
+        <p style="margin:0 0 18px;font-size:14px;color:#475569;line-height:1.8;">
+          ${reason} لتفعيل الاشتراك تواصل معنا عبر الواتساب، ولن يُفتح التطبيق حتى يتم تفعيل حسابك من الإدارة.
+        </p>
+
+        <a href="https://wa.me/${SUPPORT_PHONE}?text=${msg}" target="_blank" rel="noopener noreferrer"
+           style="display:block;text-align:center;text-decoration:none;background:#16a34a;color:#fff;font-weight:800;font-size:15px;padding:13px;border-radius:12px;margin-bottom:10px;">
+          تواصل عبر الواتساب لتفعيل الاشتراك
+        </a>
+
+        <button type="button" id="lockLogoutBtn"
+                style="width:100%;padding:11px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:700;border-radius:12px;cursor:pointer;">
+          تسجيل الخروج
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(lockEl);
+
+    document.getElementById("lockLogoutBtn").addEventListener("click", () => {
+      if (window.HisabiAuth && typeof window.HisabiAuth.logout === "function") {
+        window.HisabiAuth.logout();
+      } else {
+        localStorage.removeItem("hisabi_auth_session");
+        localStorage.removeItem("hisabi_user");
+        sessionStorage.clear();
+        location.reload();
+      }
+    });
+  }
+
+  function removeLockScreen() {
+    const lockEl = document.getElementById("hisabiLockScreen");
+    if (lockEl) lockEl.remove();
+  }
+
+  function applyLockCheck() {
+    const state = checkSubscriptionState();
+    if (state.locked) {
+      showLockScreen(state.reason);
+    } else {
+      removeLockScreen();
+    }
+  }
+
+  // مراقبة أي محاولة لحذف القفل من أدوات المتصفح على الواجهة
+  const observer = new MutationObserver(() => {
+    const state = checkSubscriptionState();
+    if (state.locked && !document.getElementById("hisabiLockScreen")) {
+      showLockScreen(state.reason);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      applyLockCheck();
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+  } else {
+    applyLockCheck();
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  window.addEventListener("hisabi:auth-changed", applyLockCheck);
+  window.addEventListener("storage", applyLockCheck);
+})();
+</script>
