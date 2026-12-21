@@ -3915,6 +3915,7 @@ renderAll();
   const OWNER_EMAIL = "ahmadsalah93y@gmail.com";
   let presenceMap = new Map();
   let unsubscribe = null;
+  let observer = null;
   let uiTimer = null;
   let heartbeatTimer = null;
   let listenersBound = false;
@@ -4018,15 +4019,13 @@ renderAll();
       }
 
       const doc = matchedEmail ? presenceMap.get(matchedEmail) : null;
-      const online = isUserOnline(doc);
+      const online = matchedEmail === OWNER_EMAIL ? true : isUserOnline(doc);
       const registered = isRegisteredRow(text, matchedEmail, doc);
 
-      // 1) فوق المشترك: مسجل / غير مسجل + صح أخضر (فاتح) أو إكس أحمر (مسكر)
       const oldStatus = cells[0].querySelector("[data-hisabi-member-status='1']");
       if (oldStatus) oldStatus.remove();
       cells[0].insertAdjacentHTML("afterbegin", buildMemberHeaderHtml(registered, online));
 
-      // 2) صف المالك: يكتب قباله "مالك" ويبقى دائم بدون إيقاف
       if (text.includes(OWNER_EMAIL)) {
         if (cells[1]) cells[1].textContent = "مالك";
         if (cells[2]) cells[2].textContent = "—";
@@ -4036,6 +4035,15 @@ renderAll();
         }
       }
     });
+  }
+
+  function bindTableObserver() {
+    const tbody = document.getElementById("ownerRowsBody");
+    if (!tbody || observer) return;
+    observer = new MutationObserver(() => {
+      renderOwnerTableEnhancements();
+    });
+    observer.observe(tbody, { childList: true, subtree: true });
   }
 
   function startOwnerPresenceListener() {
@@ -4056,13 +4064,18 @@ renderAll();
     }
 
     if (!uiTimer) {
-      uiTimer = setInterval(renderOwnerTableEnhancements, 4000);
+      uiTimer = setInterval(() => {
+        bindTableObserver();
+        renderOwnerTableEnhancements();
+      }, 2000);
     }
   }
 
   function init() {
     keepOwnerActive();
     setPresence(true);
+    bindTableObserver();
+    renderOwnerTableEnhancements();
     startOwnerPresenceListener();
 
     if (!heartbeatTimer) {
@@ -4087,6 +4100,8 @@ renderAll();
       window.addEventListener("hisabi:auth-changed", () => {
         keepOwnerActive();
         setPresence(true);
+        bindTableObserver();
+        renderOwnerTableEnhancements();
         startOwnerPresenceListener();
       });
     }
