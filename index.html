@@ -3733,3 +3733,42 @@ renderAll();
   window.addEventListener("storage", boot);
 })();
 </script>
+<script>
+(function () {
+  function forceLogoutAndShowAuth() {
+    try {
+      if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+        firebase.auth().signOut().catch(() => {});
+      }
+    } catch (_) {}
+
+    [
+      "hisabi_auth_session",
+      "hisabi_user",
+      "user",
+      "currentUser"
+    ].forEach((k) => {
+      try { localStorage.removeItem(k); } catch (_) {}
+    });
+
+    try { sessionStorage.clear(); } catch (_) {}
+
+    if (window.HisabiAuth && typeof window.HisabiAuth.logout === "function") {
+      window.HisabiAuth.logout();
+      return;
+    }
+
+    const url = new URL(location.href);
+    url.searchParams.set("_logout", Date.now());
+    location.replace(url.toString());
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#hisabiLogoutBtn");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    forceLogoutAndShowAuth();
+  }, true);
+})();
+</script>
