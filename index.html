@@ -3102,3 +3102,186 @@ renderAll();
   });
 })();
 </script>
+<script>
+(function () {
+  const AUTH_STORAGE_KEY = "hisabi_auth_session";
+  const BIOMETRIC_KEY = "hisabi_biometric_cred_id";
+  const ADMIN_EMAIL = "admin@hisabi.local"; // غيّرها لإيميلك كمالك
+
+  // إذا كان عندك Firebase Auth جاهز في الصفحة، هذا التابع يقرأ الجلسة أو يستخدم الجلسة المحلية المؤقتة
+  function getSavedSession() {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || "null");
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setSavedSession(session) {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+  }
+
+  function clearSavedSession() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  }
+
+  function createLoginOverlay() {
+    if (document.getElementById("hisabiAuthScreen")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "hisabiAuthScreen";
+    wrap.style.cssText =
+      "position:fixed;inset:0;z-index:999998;background:#f4f6f5;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;text-align:right;font-family:inherit;";
+
+    wrap.innerHTML = `
+      <div style="width:100%;max-width:420px;background:#fff;border:1px solid #e2e8e5;border-radius:18px;padding:24px;box-shadow:0 20px 45px rgba(15,23,42,.12);">
+        <h2 style="margin:0 0 6px;font-size:22px;font-weight:800;color:#14221d;">تسجيل الدخول إلى حسابي</h2>
+        <p style="margin:0 0 18px;font-size:13px;color:#5b6b64;">أدخل بيانات حسابك أو استخدم بصمة الجهاز إذا كانت مفعّلة.</p>
+
+        <form id="hisabiLoginForm">
+          <label style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">البريد الإلكتروني أو اسم المستخدم</label>
+          <input id="authIdentifier" type="text" required placeholder="example@mail.com"
+            style="width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">
+
+          <label style="display:block;font-size:13px;font-weight:700;margin-bottom:5px;">كلمة المرور</label>
+          <input id="authPassword" type="password" required placeholder="••••••••"
+            style="width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#334155;margin-bottom:14px;cursor:pointer;">
+            <input id="enableBioCheckbox" type="checkbox" checked>
+            <span>تفعيل بصمة الوجه / الإصبع على هذا الجهاز بعد الدخول</span>
+          </label>
+
+          <div id="authErrorMsg" style="display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;"></div>
+
+          <button type="submit" style="width:100%;padding:12px;border:0;border-radius:11px;background:#15803d;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px;">
+            دخول
+          </button>
+        </form>
+
+        <button type="button" id="biometricLoginBtn" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:11px;background:#f8fafc;color:#0f172a;font-weight:700;font-size:14px;cursor:pointer;">
+          دخول ببصمة الوجه / الإصبع
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(wrap);
+
+    const form = document.getElementById("hisabiLoginForm");
+    const errEl = document.getElementById("authErrorMsg");
+    const bioBtn = document.getElementById("biometricLoginBtn");
+
+    function showError(msg) {
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    }
+
+    async function enrollBiometric(userId) {
+      if (!window.PublicKeyCredential || !navigator.credentials) return;
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const userBytes = new TextEncoder().encode(userId);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "Hisabi" },
+          user: { id: userBytes, name: userId, displayName: userId },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+          authenticatorSelection: { userVerification: "required" },
+          timeout: 60000
+        }
+      });
+      if (cred && cred.rawId) {
+        const b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem(BIOMETRIC_KEY, JSON.stringify({ credId: b64, userId }));
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errEl.style.display = "none";
+      const identifier = document.getElementById("authIdentifier").value.trim();
+      const password = document.getElementById("authPassword").value;
+
+      if (!identifier || password.length < 4) {
+        showError("تحقق من البريد/المستخدم وكلمة المرور.");
+        return;
+      }
+
+      try {
+        let uid = identifier;
+        if (window.firebase && firebase.auth) {
+          const cred = await firebase.auth().signInWithEmailAndPassword(identifier, password);
+          uid = cred.user.uid;
+        }
+
+        const isAdmin = identifier.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        setSavedSession({ uid, email: identifier, isAdmin, loggedInAt: Date.now() });
+
+        if (document.getElementById("enableBioCheckbox").checked) {
+          try { await enrollBiometric(uid); } catch (_) {}
+        }
+
+        wrap.remove();
+        window.dispatchEvent(new CustomEvent("hisabi:auth-changed", { detail: getSavedSession() }));
+      } catch (_) {
+        showError("تعذر تسجيل الدخول. تأكد من البيانات أو إعدادات Firebase Auth.");
+      }
+    });
+
+    bioBtn.addEventListener("click", async () => {
+      errEl.style.display = "none";
+      const bioData = JSON.parse(localStorage.getItem(BIOMETRIC_KEY) || "null");
+      if (!bioData || !bioData.credId) {
+        showError("البصمة غير مربوطة على هذا الجهاز. سجل باليوزر والباسورد أولاً.");
+        return;
+      }
+
+      try {
+        const rawBytes = Uint8Array.from(atob(bioData.credId), c => c.charCodeAt(0));
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ id: rawBytes, type: "public-key" }],
+            userVerification: "required",
+            timeout: 60000
+          }
+        });
+
+        const isAdmin = bioData.userId.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        setSavedSession({ uid: bioData.userId, email: bioData.userId, isAdmin, loggedInAt: Date.now(), viaBiometric: true });
+        wrap.remove();
+        window.dispatchEvent(new CustomEvent("hisabi:auth-changed", { detail: getSavedSession() }));
+      } catch (_) {
+        showError("فشل التحقق بالبصمة أو تم إلغاؤه.");
+      }
+    });
+  }
+
+  function enforceAuth() {
+    const session = getSavedSession();
+    if (!session || !session.uid) {
+      createLoginOverlay();
+    }
+  }
+
+  window.HisabiAuth = {
+    getSession: getSavedSession,
+    logout: async function () {
+      try {
+        if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+          await firebase.auth().signOut();
+        }
+      } catch (_) {}
+      clearSavedSession();
+      location.reload();
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enforceAuth);
+  } else {
+    enforceAuth();
+  }
+})();
+</script>
