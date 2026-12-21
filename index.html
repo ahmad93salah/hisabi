@@ -4086,3 +4086,56 @@ renderAll();
   window.addEventListener("hisabi:auth-changed", run);
 })();
 </script>
+<script>
+(function () {
+  const OWNER_EMAIL = "ahmadsalah93y@gmail.com";
+
+  function keepOwnerActive() {
+    try {
+      const s = JSON.parse(localStorage.getItem("hisabi_auth_session") || "null");
+      if (s && String(s.email || "").trim().toLowerCase() === OWNER_EMAIL) {
+        localStorage.setItem("hisabi_subscription", JSON.stringify({
+          plan: "owner",
+          status: "active",
+          permanent: true
+        }));
+      }
+    } catch (_) {}
+  }
+
+  function applyOwnerBadge() {
+    keepOwnerActive();
+    const tbody = document.getElementById("ownerRowsBody");
+    if (!tbody) return;
+
+    tbody.querySelectorAll("tr").forEach((tr) => {
+      const text = (tr.textContent || "").toLowerCase();
+      if (!text.includes(OWNER_EMAIL)) return;
+
+      const cells = tr.querySelectorAll("td");
+      if (cells.length < 2) return;
+
+      // استبدال "تجريبي" بـ "مالك" في أي خلية تحتويها دون لمس باقي الصفوف
+      cells.forEach((td) => {
+        if ((td.textContent || "").trim() === "تجريبي") {
+          td.textContent = "مالك";
+        }
+      });
+
+      if (cells[2]) cells[2].textContent = "—";
+      if (cells[3]) cells[3].textContent = "دائم";
+      if (cells[4]) {
+        cells[4].innerHTML = `<span style="color:#16a34a;font-weight:800;">فعّال دائم</span>`;
+      }
+    });
+  }
+
+  const obs = new MutationObserver(() => applyOwnerBadge());
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+
+  window.addEventListener("hisabi:auth-changed", applyOwnerBadge);
+  document.addEventListener("click", () => setTimeout(applyOwnerBadge, 150), true);
+  setInterval(applyOwnerBadge, 1500);
+  applyOwnerBadge();
+})();
+</script>
