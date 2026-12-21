@@ -2846,41 +2846,46 @@ renderAll();
   });
 </script>
 </body>
-  <script>
+<script>
 (function () {
-  const row = document.getElementById("quickStarsRow");
-  const sendBtn = document.getElementById("btnSendQuickFeedback");
-  const textEl = document.getElementById("quickFeedbackText");
-  const statusEl = document.getElementById("quickRatingStatus");
-  if (!row || !sendBtn || !statusEl) return;
-
   const PHONE = "970594616058";
   let selectedStars = 0;
 
-  row.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-stars]");
-    if (!btn) return;
-    selectedStars = Number(btn.getAttribute("data-stars"));
-
-    row.querySelectorAll("button[data-stars]").forEach((b) => {
-      const active = Number(b.getAttribute("data-stars")) === selectedStars;
-      b.style.background = active ? "#10b981" : "";
-      b.style.color = active ? "#fff" : "";
-      b.style.fontWeight = active ? "700" : "";
-    });
-    statusEl.textContent = "تم اختيار " + selectedStars + " من 5 نجوم.";
-  });
-
-  sendBtn.addEventListener("click", () => {
-    const note = (textEl ? textEl.value : "").trim();
-    if (!selectedStars && !note) {
-      statusEl.textContent = "اختر نجمة أو اكتب تعليقاً أولاً.";
+  document.addEventListener("click", (e) => {
+    const starBtn = e.target.closest("[data-stars]");
+    if (starBtn) {
+      selectedStars = Number(starBtn.getAttribute("data-stars"));
+      const box = starBtn.parentElement;
+      if (box) {
+        box.querySelectorAll("[data-stars]").forEach((b) => {
+          const active = Number(b.getAttribute("data-stars")) === selectedStars;
+          b.style.background = active ? "#10b981" : "";
+          b.style.color = active ? "#fff" : "";
+          b.style.fontWeight = active ? "700" : "";
+        });
+      }
+      const status = document.getElementById("quickRatingStatus");
+      if (status) status.textContent = "تم اختيار " + selectedStars + " من 5 نجوم.";
       return;
     }
-    const parts = ["تقييم تطبيق حسابي:"];
-    if (selectedStars) parts.push("التقييم: " + selectedStars + "/5 نجوم");
-    if (note) parts.push("الملاحظة: " + note);
 
+    const sendBtn = e.target.closest("button");
+    if (sendBtn && sendBtn.textContent.replace(/\s+/g, " ").trim() === "إرسال الرأي") {
+      const card = sendBtn.closest("section, .card") || document;
+      const ta = card.querySelector("textarea");
+      const note = (ta ? ta.value : "").trim();
+      const status = document.getElementById("quickRatingStatus");
+      if (!selectedStars && !note) {
+        if (status) status.textContent = "اختر نجمة أو اكتب تعليقاً أولاً.";
+        return;
+      }
+      const msg = ["تقييم تطبيق حسابي:"];
+      if (selectedStars) msg.push("التقييم: " + selectedStars + "/5 نجوم");
+      if (note) msg.push("الملاحظة: " + note);
+      const url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg.join("\n"));
+      window.open(url, "_blank", "noopener");
+      if (status) status.textContent = "تم تجهيز الرسالة وفتح واتساب.";
+    }
   });
 })();
 </script>
