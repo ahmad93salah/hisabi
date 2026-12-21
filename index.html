@@ -2881,9 +2881,6 @@ renderAll();
     if (selectedStars) parts.push("التقييم: " + selectedStars + "/5 نجوم");
     if (note) parts.push("الملاحظة: " + note);
 
-    const url = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(parts.join("\n"));
-    window.open(url, "_blank", "noopener");
-    statusEl.textContent = "تم تجهيز الرسالة وفتح واتساب.";
   });
 })();
 </script>
