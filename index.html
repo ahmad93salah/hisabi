@@ -4114,3 +4114,91 @@ renderAll();
   }
 })();
 </script>
+<script>
+(function () {
+  // 1) حط هون الإيميلات والباسوردات اللي أنت بتعطيها للمشتركين (بحروف صغيرة)
+  const MANUAL_ACCOUNTS = {
+    "raeedsalah1996@icloud.com": "12345678",
+    "ahmadsalah93y@gmail.com": "owner12345"
+  };
+
+  function normEmail(v) {
+    return String(v || "").trim().toLowerCase();
+  }
+
+  function removeUnauthModal() {
+    const m = document.getElementById("hisabiUnauthModal");
+    if (m) m.remove();
+  }
+
+  function grantManualSession(email) {
+    const cleanEmail = normEmail(email);
+    const sessionData = {
+      email: cleanEmail,
+      uid: "manual_" + btoa(unescape(encodeURIComponent(cleanEmail))).slice(0, 16),
+      role: cleanEmail === "ahmadsalah93y@gmail.com" ? "owner" : "user",
+      active: true,
+      manual: true,
+      loginAt: Date.now()
+    };
+
+    try {
+      localStorage.setItem("hisabi_auth_session", JSON.stringify(sessionData));
+      localStorage.setItem("hisabi_user", JSON.stringify(sessionData));
+      localStorage.setItem("currentUser", JSON.stringify(sessionData));
+      sessionStorage.setItem("hisabi_auth_session", JSON.stringify(sessionData));
+    } catch (_) {}
+
+    removeUnauthModal();
+    window.dispatchEvent(new Event("hisabi:auth-changed"));
+  }
+
+  // 2) تجاوز فحص الصلاحية للحسابات اليدوية
+  const origIsAuthorized = window.isEmailAuthorized;
+  window.isEmailAuthorized = async function (email, uid) {
+    const cleanEmail = normEmail(email);
+    if (Object.prototype.hasOwnProperty.call(MANUAL_ACCOUNTS, cleanEmail)) {
+      return true;
+    }
+    if (typeof origIsAuthorized === "function") {
+      return await origIsAuthorized(email, uid);
+    }
+    return false;
+  };
+
+  // 3) اعتراض الفورم عند تسجيل الدخول لقبول الإيميل + الباسورد اليدويين فوراً
+  document.addEventListener("submit", function (e) {
+    const form = e.target;
+    if (!form) return;
+
+    const emailInput = form.querySelector('input[type="email"], input[name*="email" i], input[id*="email" i], input[type="text"]');
+    const passInput = form.querySelector('input[type="password"]');
+    if (!emailInput || !passInput) return;
+
+    const cleanEmail = normEmail(emailInput.value);
+    const passVal = String(passInput.value || "");
+
+    if (Object.prototype.hasOwnProperty.call(MANUAL_ACCOUNTS, cleanEmail)) {
+      if (MANUAL_ACCOUNTS[cleanEmail] === passVal) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        grantManualSession(cleanEmail);
+        location.reload();
+      }
+    }
+  }, true);
+
+  // 4) لو ظهرت نافذة المنع لحساب موجود في القائمة اليدوية، شيلها فوراً
+  const origShowModal = window.showUnauthorizedModal;
+  window.showUnauthorizedModal = function (email) {
+    const cleanEmail = normEmail(email);
+    if (Object.prototype.hasOwnProperty.call(MANUAL_ACCOUNTS, cleanEmail)) {
+      grantManualSession(cleanEmail);
+      return;
+    }
+    if (typeof origShowModal === "function") {
+      return origShowModal(email);
+    }
+  };
+})();
+</script>
