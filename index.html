@@ -3438,3 +3438,294 @@ renderAll();
   window.addEventListener("storage", applyLockCheck);
 })();
 </script>
+<script>
+(function () {
+  const OWNER_PIN = "2026"; // غيّر رمز PIN الخاص فيك
+  const ADMIN_EMAIL = "admin@hisabi.local"; // نفس إيميل المالك في شاشة الدخول
+  const REGISTRY_KEY = "hisabi_owner_subscribers_v1";
+
+  function safeParse(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function addDaysStr(startStr, days) {
+    const base = startStr || new Date().toISOString().slice(0, 10);
+    const d = new Date(base + "T00:00:00");
+    d.setDate(d.getDate() + Number(days || 0));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function getDb() {
+    if (window.firebase && typeof firebase.firestore === "function") {
+      try { return firebase.firestore(); } catch (_) {}
+    }
+    return null;
+  }
+
+  function syncCurrentUserToLocalRegistry() {
+    const session = safeParse("hisabi_auth_session", null);
+    const profile = safeParse("hisabi_user", {});
+    const sub = safeParse("hisabi_subscription", null);
+    if (!session || !session.uid) return;
+
+    const list = safeParse(REGISTRY_KEY, []);
+    const idx = list.findIndex((x) => x.uid === session.uid);
+    const today = new Date().toISOString().slice(0, 10);
+
+    const record = {
+      uid: session.uid,
+      email: session.email || session.uid,
+      ownerName: profile.ownerName || profile.name || "غير مسجل",
+      businessName: profile.businessName || profile.shopName || "حسابي",
+      phone: profile.phone || profile.mobile || "",
+      plan: (sub && sub.plan) || "trial",
+      status: (sub && sub.status) || "active",
+      trialStart: (sub && sub.trialStart) || (sub && sub.startDate) || today,
+      trialDays: (sub && sub.trialDays) || 7,
+      paidStart: (sub && sub.paidStart) || (sub && sub.startDate) || today,
+      paidDays: (sub && sub.paidDays) || 30,
+      updatedAt: new Date().toISOString()
+    };
+
+    if (idx >= 0) list[idx] = { ...list[idx], ...record };
+    else list.push(record);
+
+    localStorage.setItem(REGISTRY_KEY, JSON.stringify(list));
+  }
+
+  async function loadSubscribers() {
+    syncCurrentUserToLocalRegistry();
+    const db = getDb();
+    if (db) {
+      try {
+        const snap = await db.collection("subscriptions").get();
+        const items = [];
+        snap.forEach((doc) => items.push({ uid: doc.id, ...doc.data() }));
+        if (items.length) return items;
+      } catch (_) {}
+    }
+    return safeParse(REGISTRY_KEY, []);
+  }
+
+  async function saveSubscriber(rec) {
+    const list = safeParse(REGISTRY_KEY, []);
+    const idx = list.findIndex((x) => x.uid === rec.uid);
+    rec.updatedAt = new Date().toISOString();
+    if (idx >= 0) list[idx] = rec;
+    else list.push(rec);
+    localStorage.setItem(REGISTRY_KEY, JSON.stringify(list));
+
+    const db = getDb();
+    if (db) {
+      try {
+        await db.collection("subscriptions").doc(rec.uid).set(rec, { merge: true });
+      } catch (_) {}
+    }
+
+    const session = safeParse("hisabi_auth_session", null);
+    if (session && session.uid === rec.uid) {
+      localStorage.setItem("hisabi_subscription", JSON.stringify({
+        plan: rec.plan,
+        status: rec.status,
+        startDate: rec.plan === "paid" ? rec.paidStart : rec.trialStart,
+        trialStart: rec.trialStart,
+        trialDays: rec.trialDays,
+        paidStart: rec.paidStart,
+        paidDays: rec.paidDays
+      }));
+      window.dispatchEvent(new Event("storage"));
+    }
+  }
+
+  function ensureOwnerButton() {
+    const nav = document.querySelector(".bottom-nav, nav, footer");
+    if (!nav || document.getElementById("ownerPanelBtn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "ownerPanelBtn";
+    btn.textContent = "لوحة المالك";
+    btn.style.cssText = "padding:8px 12px;border:0;background:transparent;font-weight:700;cursor:pointer;color:inherit;";
+    btn.addEventListener("click", openOwnerModal);
+    nav.appendChild(btn);
+  }
+
+  function buildModal() {
+    if (document.getElementById("hisabiOwnerModal")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "hisabiOwnerModal";
+    wrap.style.cssText =
+      "display:none;position:fixed;inset:0;z-index:1000000;background:rgba(15,23,42,.65);overflow:auto;padding:18px;direction:rtl;text-align:right;";
+
+    wrap.innerHTML = `
+      <div style="max-width:980px;margin:0 auto;background:#f8fafc;color:#0f172a;border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0;font-size:21px;font-weight:800;">لوحة المالك — إدارة المشتركين</h2>
+            <div style="font-size:13px;color:#475569;">متابعة تواريخ التجربة والاشتراك وتفعيل أو إيقاف الحسابات.</div>
+          </div>
+          <button type="button" id="closeOwnerModal" style="border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer;">إغلاق</button>
+        </div>
+
+        <div id="ownerGateBox" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;max-width:380px;margin:12px auto;">
+          <div style="font-weight:800;margin-bottom:8px;">تحقق المالك (PIN)</div>
+          <input id="ownerPinInput" type="password" placeholder="أدخل رمز PIN" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;box-sizing:border-box;">
+          <button type="button" id="ownerPinSubmit" style="width:100%;padding:10px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;cursor:pointer;">دخول اللوحة</button>
+          <div id="ownerPinErr" style="color:#b91c1c;font-size:13px;margin-top:8px;display:none;">رمز PIN غير صحيح.</div>
+        </div>
+
+        <div id="ownerDashboardBox" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <input id="ownerSearchInput" type="text" placeholder="بحث بالاسم أو الإيميل أو الهاتف..." style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;">
+            <button type="button" id="ownerAddDemoBtn" style="padding:9px 14px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;cursor:pointer;">+ إضافة مشترك يدوي</button>
+          </div>
+
+          <div style="overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead>
+                <tr style="background:#f1f5f9;text-align:right;">
+                  <th style="padding:10px;">المشترك</th>
+                  <th style="padding:10px;">الحالة</th>
+                  <th style="padding:10px;">فترة التجربة</th>
+                  <th style="padding:10px;">الاشتراك المدفوع</th>
+                  <th style="padding:10px;">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="ownerRowsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    document.getElementById("closeOwnerModal").addEventListener("click", () => {
+      wrap.style.display = "none";
+    });
+
+    document.getElementById("ownerPinSubmit").addEventListener("click", async () => {
+      const val = document.getElementById("ownerPinInput").value.trim();
+      const session = safeParse("hisabi_auth_session", null);
+      const isAdminEmail = session && session.email && session.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      if (val === OWNER_PIN || isAdminEmail) {
+        document.getElementById("ownerPinErr").style.display = "none";
+        document.getElementById("ownerGateBox").style.display = "none";
+        document.getElementById("ownerDashboardBox").style.display = "block";
+        await renderTable();
+      } else {
+        document.getElementById("ownerPinErr").style.display = "block";
+      }
+    });
+
+    document.getElementById("ownerSearchInput").addEventListener("input", renderTable);
+
+    document.getElementById("ownerAddDemoBtn").addEventListener("click", async () => {
+      const email = prompt("أدخل بريد/معرّف المشترك:");
+      if (!email) return;
+      const ownerName = prompt("اسم المشترك:") || "مشترك";
+      const today = new Date().toISOString().slice(0, 10);
+      await saveSubscriber({
+        uid: email.trim(),
+        email: email.trim(),
+        ownerName,
+        businessName: "حسابي",
+        phone: "",
+        plan: "trial",
+        status: "active",
+        trialStart: today,
+        trialDays: 7,
+        paidStart: today,
+        paidDays: 30
+      });
+      await renderTable();
+    });
+  }
+
+  async function renderTable() {
+    const q = (document.getElementById("ownerSearchInput").value || "").trim().toLowerCase();
+    const rows = await loadSubscribers();
+    const tbody = document.getElementById("ownerRowsBody");
+    const filtered = rows.filter((r) =>
+      [r.uid, r.email, r.ownerName, r.businessName, r.phone].join(" ").toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="padding:18px;text-align:center;color:#64748b;">لا يوجد مشتركين مسجلين بعد.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((r, i) => {
+      const trialEnd = addDaysStr(r.trialStart, r.trialDays || 7);
+      const paidEnd = addDaysStr(r.paidStart, r.paidDays || 30);
+      const badge =
+        r.status === "suspended" ? "موقوف" :
+        r.plan === "paid" ? "فعّال (مدفوع)" : "تجريبي";
+
+      return `
+        <tr style="border-top:1px solid #e2e8f0;">
+          <td style="padding:10px;">
+            <div style="font-weight:800;">${r.ownerName || "-"}</div>
+            <div style="font-size:12px;color:#64748b;">${r.email || r.uid}</div>
+          </td>
+          <td style="padding:10px;font-weight:700;">${badge}</td>
+          <td style="padding:10px;">${r.trialStart || "-"} → ${trialEnd}</td>
+          <td style="padding:10px;">${r.paidStart || "-"} → ${paidEnd}</td>
+          <td style="padding:10px;white-space:nowrap;">
+            <button data-act="activate30" data-idx="${i}" style="padding:5px 9px;border:0;border-radius:7px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;margin-left:4px;">تفعيل 30 يوم</button>
+            <button data-act="extend15" data-idx="${i}" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;font-weight:700;cursor:pointer;margin-left:4px;">+15 يوم</button>
+            <button data-act="toggle" data-idx="${i}" style="padding:5px 9px;border:1px solid #fecaca;border-radius:7px;background:#fef2f2;color:#b91c1c;font-weight:700;cursor:pointer;">${r.status === "suspended" ? "فك الإيقاف" : "إيقاف"}</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll("button[data-act]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const idx = Number(b.getAttribute("data-idx"));
+        const act = b.getAttribute("data-act");
+        const rec = { ...filtered[idx] };
+        const today = new Date().toISOString().slice(0, 10);
+
+        if (act === "activate30") {
+          rec.plan = "paid";
+          rec.status = "active";
+          rec.paidStart = today;
+          rec.paidDays = 30;
+        } else if (act === "extend15") {
+          rec.plan = "paid";
+          rec.status = "active";
+          rec.paidDays = Number(rec.paidDays || 30) + 15;
+        } else if (act === "toggle") {
+          rec.status = rec.status === "suspended" ? "active" : "suspended";
+        }
+
+        await saveSubscriber(rec);
+        await renderTable();
+      });
+    });
+  }
+
+  function openOwnerModal() {
+    buildModal();
+    document.getElementById("hisabiOwnerModal").style.display = "block";
+    const session = safeParse("hisabi_auth_session", null);
+    if (session && session.email && session.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      document.getElementById("ownerGateBox").style.display = "none";
+      document.getElementById("ownerDashboardBox").style.display = "block";
+      renderTable();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { syncCurrentUserToLocalRegistry(); ensureOwnerButton(); });
+  } else {
+    syncCurrentUserToLocalRegistry();
+    ensureOwnerButton();
+  }
+  window.addEventListener("hisabi:auth-changed", () => { syncCurrentUserToLocalRegistry(); ensureOwnerButton(); });
+})();
+</script>
