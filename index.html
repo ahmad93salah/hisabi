@@ -3440,8 +3440,7 @@ renderAll();
 </script>
 <script>
 (function () {
-const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
-  const ADMIN_EMAIL = "admin@hisabi.local"; // نفس إيميل المالك في شاشة الدخول
+  const ADMIN_EMAIL = "ahmadsalah93y@gmail.com";
   const REGISTRY_KEY = "hisabi_owner_subscribers_v1";
 
   function safeParse(key, fallback) {
@@ -3451,6 +3450,22 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
     } catch (_) {
       return fallback;
     }
+  }
+
+  function getCurrentEmail() {
+    const session = safeParse("hisabi_auth_session", null);
+    const fbEmail =
+      window.firebase && firebase.auth && firebase.auth().currentUser
+        ? firebase.auth().currentUser.email
+        : "";
+    return String((session && session.email) || fbEmail || "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function isOwner() {
+    const current = getCurrentEmail();
+    return Boolean(current && current === ADMIN_EMAIL.toLowerCase());
   }
 
   function addDaysStr(startStr, days) {
@@ -3494,7 +3509,6 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
 
     if (idx >= 0) list[idx] = { ...list[idx], ...record };
     else list.push(record);
-
     localStorage.setItem(REGISTRY_KEY, JSON.stringify(list));
   }
 
@@ -3542,18 +3556,6 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
     }
   }
 
-  function ensureOwnerButton() {
-    const nav = document.querySelector(".bottom-nav, nav, footer");
-    if (!nav || document.getElementById("ownerPanelBtn")) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "ownerPanelBtn";
-    btn.textContent = "لوحة المالك";
-    btn.style.cssText = "padding:8px 12px;border:0;background:transparent;font-weight:700;cursor:pointer;color:inherit;";
-    btn.addEventListener("click", openOwnerModal);
-    nav.appendChild(btn);
-  }
-
   function buildModal() {
     if (document.getElementById("hisabiOwnerModal")) return;
     const wrap = document.createElement("div");
@@ -3571,14 +3573,7 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
           <button type="button" id="closeOwnerModal" style="border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer;">إغلاق</button>
         </div>
 
-        <div id="ownerGateBox" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;max-width:380px;margin:12px auto;">
-          <div style="font-weight:800;margin-bottom:8px;">تحقق المالك (PIN)</div>
-          <input id="ownerPinInput" type="password" placeholder="أدخل رمز PIN" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:10px;box-sizing:border-box;">
-          <button type="button" id="ownerPinSubmit" style="width:100%;padding:10px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;cursor:pointer;">دخول اللوحة</button>
-          <div id="ownerPinErr" style="color:#b91c1c;font-size:13px;margin-top:8px;display:none;">رمز PIN غير صحيح.</div>
-        </div>
-
-        <div id="ownerDashboardBox" style="display:none;">
+        <div id="ownerDashboardBox">
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <input id="ownerSearchInput" type="text" placeholder="بحث بالاسم أو الإيميل أو الهاتف..." style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;">
             <button type="button" id="ownerAddDemoBtn" style="padding:9px 14px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;cursor:pointer;">+ إضافة مشترك يدوي</button>
@@ -3606,24 +3601,10 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
     document.getElementById("closeOwnerModal").addEventListener("click", () => {
       wrap.style.display = "none";
     });
-
-    document.getElementById("ownerPinSubmit").addEventListener("click", async () => {
-      const val = document.getElementById("ownerPinInput").value.trim();
-      const session = safeParse("hisabi_auth_session", null);
-      const isAdminEmail = session && session.email && session.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      if (val === OWNER_PIN || isAdminEmail) {
-        document.getElementById("ownerPinErr").style.display = "none";
-        document.getElementById("ownerGateBox").style.display = "none";
-        document.getElementById("ownerDashboardBox").style.display = "block";
-        await renderTable();
-      } else {
-        document.getElementById("ownerPinErr").style.display = "block";
-      }
-    });
-
     document.getElementById("ownerSearchInput").addEventListener("input", renderTable);
 
     document.getElementById("ownerAddDemoBtn").addEventListener("click", async () => {
+      if (!isOwner()) return;
       const email = prompt("أدخل بريد/معرّف المشترك:");
       if (!email) return;
       const ownerName = prompt("اسم المشترك:") || "مشترك";
@@ -3685,6 +3666,7 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
 
     tbody.querySelectorAll("button[data-act]").forEach((b) => {
       b.addEventListener("click", async () => {
+        if (!isOwner()) return;
         const idx = Number(b.getAttribute("data-idx"));
         const act = b.getAttribute("data-act");
         const rec = { ...filtered[idx] };
@@ -3709,23 +3691,45 @@ const OWNER_PIN = "Aa19374650@93y"; // غيّر رمز PIN الخاص فيك
     });
   }
 
-  function openOwnerModal() {
-    buildModal();
-    document.getElementById("hisabiOwnerModal").style.display = "block";
-    const session = safeParse("hisabi_auth_session", null);
-    if (session && session.email && session.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-      document.getElementById("ownerGateBox").style.display = "none";
-      document.getElementById("ownerDashboardBox").style.display = "block";
-      renderTable();
+  function syncOwnerVisibility() {
+    const allowed = isOwner();
+    const existingBtn = document.getElementById("ownerPanelBtn");
+    const existingModal = document.getElementById("hisabiOwnerModal");
+
+    if (!allowed) {
+      if (existingBtn) existingBtn.remove();
+      if (existingModal) existingModal.style.display = "none";
+      return;
+    }
+
+    const nav = document.querySelector(".bottom-nav, nav, footer");
+    if (nav && !existingBtn) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "ownerPanelBtn";
+      btn.textContent = "لوحة المالك";
+      btn.style.cssText = "padding:8px 12px;border:0;background:transparent;font-weight:700;cursor:pointer;color:inherit;";
+      btn.addEventListener("click", async () => {
+        if (!isOwner()) return;
+        buildModal();
+        document.getElementById("hisabiOwnerModal").style.display = "block";
+        await renderTable();
+      });
+      nav.appendChild(btn);
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => { syncCurrentUserToLocalRegistry(); ensureOwnerButton(); });
-  } else {
+  function boot() {
     syncCurrentUserToLocalRegistry();
-    ensureOwnerButton();
+    syncOwnerVisibility();
   }
-  window.addEventListener("hisabi:auth-changed", () => { syncCurrentUserToLocalRegistry(); ensureOwnerButton(); });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+  window.addEventListener("hisabi:auth-changed", boot);
+  window.addEventListener("storage", boot);
 })();
 </script>
