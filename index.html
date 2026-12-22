@@ -4202,25 +4202,4 @@ renderAll();
   };
 })();
 </script>
-<section id="page-home" class="page">
-  <!-- محتوى الصفحة الرئيسية لحسابي -->
-  <div id="homeExtras" class="home-only-bar">
-    <button type="button" id="rateBtn">تقييم التطبيق</button>
-    <a id="waBtn" href="https://wa.me/972568479697" target="_blank" rel="noopener">تواصل واتساب</a>
-  </div>
-</section>
 
-<section id="page-inventory" class="page hidden">
-  <!-- الجرد: بدون تقييم وبدون واتساب -->
-</section>
-
-<script>
-  function showHisabiPage(pageId) {
-    document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
-    document.getElementById("page-" + pageId)?.classList.remove("hidden");
-
-    const extras = document.getElementById("homeExtras");
-    if (extras) extras.style.display = pageId === "home" ? "flex" : "none";
-  }
-  showHisabiPage("home");
-</script>
